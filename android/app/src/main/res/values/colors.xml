@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="nana_bg">#060608</color>
+    <color name="colorPrimary">#0D0D12</color>
+    <color name="colorPrimaryDark">#060608</color>
+    <color name="colorAccent">#E8C35A</color>
+</resources>

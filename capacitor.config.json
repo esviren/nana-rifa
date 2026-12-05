@@ -1,0 +1,6 @@
+{
+  "appId": "com.nanarifa.app",
+  "appName": "NANA RIFA",
+  "webDir": "www",
+  "android": { "backgroundColor": "#060608" }
+}
