@@ -95,6 +95,12 @@ main{max-width:1100px;margin:0 auto;padding:18px 16px}
 .raffle-card:active{transform:scale(.98)}
 @media(hover:hover){.raffle-card:hover{transform:translateY(-4px);box-shadow:0 18px 40px -18px rgba(232,195,90,.45)}}
 .raffle-card h3{font-size:18px;font-weight:800;margin-bottom:4px;padding-right:60px}
+.card-acts{display:flex;justify-content:flex-end;margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+.del-btn{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;border-radius:10px;font-size:12px;font-weight:700;color:#ff9aa5;border:1px solid rgba(255,92,108,.4);background:rgba(255,92,108,.07);transition:transform .15s,background .2s}
+.del-btn:active{transform:scale(.92)}
+@media(hover:hover){.del-btn:hover{background:rgba(255,92,108,.18)}}
+.del-btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+html[data-theme=light] .del-btn{color:#b51f33}
 .raffle-card .meta{color:var(--muted);font-size:13px;line-height:1.6}
 .raffle-card .badge{position:absolute;top:16px;right:16px;font-family:Orbitron,'Arial Black',system-ui,sans-serif;font-size:11px;font-weight:700;color:#1a1205;background:var(--gold-grad);padding:5px 9px;border-radius:8px}
 .bar{height:8px;border-radius:99px;background:rgba(255,255,255,.07);overflow:hidden;margin:14px 0 8px}
@@ -602,18 +608,28 @@ function showView(name){ const home=$('#view-home'), board=$('#view-board');
 function renderHome(anim){ const list=$('#raffleList');
   if(!state.raffles.length){ list.innerHTML=`<div class="empty"><div class="big">🎟️</div>Aún no tienes rifas.<br>Crea la primera con el botón dorado.</div>`; }
   else list.innerHTML=state.raffles.slice().sort((a,b)=>b.createdAt-a.createdAt).map(r=>{ const s=statsOf(r), dl=daysLeft(r);
-    return `<button class="card raffle-card" data-id="${r.id}">
+    return `<div class="card raffle-card" data-id="${r.id}" role="button" tabindex="0">
       <span class="badge">${r.pad===2&&r.start===0&&r.end===99?'00-99':r.pad===3&&r.start===0&&r.end===999?'000-999':esc(r.start+'-'+r.end)}</span>
       <h3>${esc(r.name)}</h3>
       <div class="meta">${prizesOf(r).length?`🏆 ${esc(prizesOf(r)[0].split('\n')[0])}${prizesOf(r).length>1?` <b style="color:var(--gold)">+${prizesOf(r).length-1} premio${prizesOf(r).length>2?'s':''}</b>`:''}<br>`:''}🎰 ${esc(r.lottery)}<br>📅 ${esc(fmtDate(r))} ${dl>=0?`· <b style="color:var(--gold)">${dl===0?'¡Hoy!':'en '+dl+' día'+(dl>1?'s':'')}</b>`:'· jugada'}<br>💰 ${fmtMoney(r.price)} por boleta</div>
       <div class="bar"><i data-w="${s.pct}"></i></div>
       <div class="row-between"><span style="color:var(--muted)">${s.sold} de ${s.total} vendidos</span><b style="color:var(--gold);font-family:Orbitron,'Arial Black',sans-serif">${Math.round(s.pct)}%</b></div>
-    </button>`; }).join('');
+      <div class="card-acts"><button class="del-btn" data-del="${r.id}" aria-label="Eliminar rifa ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Eliminar</button></div>
+    </div>`; }).join('');
   requestAnimationFrame(()=>$$('.bar>i',list).forEach(i=>i.style.width=i.dataset.w+'%'));
   if(anim&&G()){ gsap.fromTo('.hero-a',{y:30,opacity:0},{y:0,opacity:1,duration:.8,stagger:.08,ease:'power4.out',clearProps:'transform'});
     gsap.fromTo(list.children,{y:40,opacity:0,scale:.96},{y:0,opacity:1,scale:1,duration:.7,stagger:.07,delay:.2,ease:'power3.out',clearProps:'transform'}); } }
 
-$('#raffleList').addEventListener('click',e=>{ const c=e.target.closest('.raffle-card'); if(c) openRaffle(c.dataset.id); });
+$('#raffleList').addEventListener('click',e=>{ const d=e.target.closest('[data-del]'); if(d){ e.stopPropagation(); deleteRaffle(d.dataset.del,d.closest('.raffle-card')); return; }
+  const c=e.target.closest('.raffle-card'); if(c) openRaffle(c.dataset.id); });
+$('#raffleList').addEventListener('keydown',e=>{ if((e.key==='Enter'||e.key===' ')&&e.target.classList.contains('raffle-card')){ e.preventDefault(); openRaffle(e.target.dataset.id); } });
+async function deleteRaffle(id,cardEl){ const r=state.raffles.find(x=>x.id===id); if(!r) return; const s=statsOf(r);
+  const msg=s.sold?`Se borrará "${r.name}" con ${s.sold} número${s.sold>1?'s':''} vendido${s.sold>1?'s':''} y los datos de los compradores. Esta acción no se puede deshacer.`:`Se borrará "${r.name}". Esta acción no se puede deshacer.`;
+  if(!await confirmDialog('¿Eliminar esta rifa?',msg,'Eliminar')) return;
+  const finish=()=>{ state.raffles=state.raffles.filter(x=>x.id!==id); if(state.activeId===id) state.activeId=null; save(); toast(`🗑️ Rifa "${r.name}" eliminada`); };
+  if(cardEl&&G()){ gsap.to(cardEl,{x:-60,opacity:0,scale:.92,duration:.35,ease:'power3.in',onComplete:()=>{ gsap.to(cardEl,{height:0,paddingTop:0,paddingBottom:0,marginTop:0,borderWidth:0,duration:.3,ease:'power2.inOut',onComplete:()=>{ finish(); renderHome(false); }}); }}); }
+  else { finish(); if(cardEl) renderHome(false); return true; }
+  return true; }
 
 function openRaffle(id){ current=state.raffles.find(r=>r.id===id); if(!current) return;
   state.activeId=id; save(); filter='all'; query=''; $('#q').value=''; $$('#chips .chip-f').forEach(c=>c.classList.toggle('on',c.dataset.f==='all'));
@@ -804,9 +820,7 @@ $('#cSave').onclick=()=>{ const f=id=>$('#'+id); $$('#sheetCreate .input').forEa
     save(); closeSheet('sheetCreate'); current=r; showView('board'); renderBoard(true); toast('✨ Rifa actualizada'); }
   else{ const r={id:uid(),createdAt:Date.now(),mode:cMode,start,end,pad,tickets:{},...data}; state.raffles.push(r); save();
     closeSheet('sheetCreate'); setTimeout(()=>openRaffle(r.id),250); toast('🎉 ¡Rifa creada!'); } };
-$('#btnDel').onclick=async()=>{ const s=statsOf(current);
-  if(!await confirmDialog('¿Eliminar esta rifa?',`Se borrará "${current.name}" con sus ${s.sold} números vendidos. Esta acción no se puede deshacer.`,'Eliminar')) return;
-  state.raffles=state.raffles.filter(r=>r.id!==current.id); save(); goHome(); toast('Rifa eliminada'); };
+$('#btnDel').onclick=async()=>{ if(!current) return; if(await deleteRaffle(current.id,null)) goHome(); };
 
 /* ================= Exportar CSV ================= */
 function download(blob,name){ const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; document.body.appendChild(a); a.click();

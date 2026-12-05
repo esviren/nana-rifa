@@ -26,5 +26,7 @@ rep('<meta name="viewport" content="width=device-width, initial-scale=1, viewpor
 rep('</body>', '<script src="native.js"></script>\n</body>')
 
 open(os.path.join(ROOT, 'www/index.html'), 'w', encoding='utf-8').write(src)
-shutil.copy(os.path.join(ROOT, 'node_modules/@capacitor/core/dist/capacitor.js'), os.path.join(ROOT, 'www/capacitor.js'))
+cap = os.path.join(ROOT, 'node_modules/@capacitor/core/dist/capacitor.js')
+if os.path.exists(cap):
+    shutil.copy(cap, os.path.join(ROOT, 'www/capacitor.js'))
 print('www/index.html listo')
