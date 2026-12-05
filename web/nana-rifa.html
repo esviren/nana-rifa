@@ -422,6 +422,7 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
         </div>
       </div>
       <div class="note" id="modeNote"></div>
+      <div class="note hidden" id="editNote" style="color:var(--gold-3)"></div>
     </div>
     <div class="field stagger"><label>Valor de la boleta <em>*</em></label><input class="input" id="cPrice" type="number" inputmode="numeric" placeholder="Ej: 10000" min="0"></div>
     <div class="two stagger">
@@ -782,9 +783,11 @@ function openCreate(r){ editingId=r?.id||null; $('#cTitle').textContent=r?'Edita
   $('#cTime').value=r?.time||''; $('#cLottery').value=r?.lottery||''; $('#cOrg').value=r?.org||'';
   $('#cStart').value=r?.start??1; $('#cEnd').value=r?.end??50;
   $$('#sheetCreate .input').forEach(i=>i.classList.remove('err'));
-  const locked=!!(r&&Object.keys(r.tickets).length);
-  $$('#cMode button').forEach(b=>b.disabled=locked); $('#cStart').disabled=$('#cEnd').disabled=locked;
-  openSheet('sheetCreate'); requestAnimationFrame(()=>{ setMode(r?r.mode:'2',true); if(locked) $('#modeNote').textContent='🔒 El rango no se puede cambiar porque ya hay números vendidos.'; }); }
+  const sold=r?Object.keys(r.tickets).length:0;
+  $$('#cMode button').forEach(b=>b.disabled=false); $('#cStart').disabled=$('#cEnd').disabled=false;
+  $('#editNote').classList.toggle('hidden',!sold);
+  if(sold) $('#editNote').textContent=`✏️ Puedes cambiar todo, incluso la cantidad de números. Los ${sold} número${sold>1?'s':''} vendido${sold>1?'s':''} se conservan si siguen dentro del nuevo rango.`;
+  openSheet('sheetCreate'); requestAnimationFrame(()=>setMode(r?r.mode:'2',true)); }
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.max(76,t.scrollHeight+2)+'px'; }
 function prizeItem(val){ const d=document.createElement('div'); d.className='prize-item';
   d.innerHTML=`<span class="pz-n"></span><textarea class="input" rows="2" maxlength="300" placeholder="Describe el premio. Ej: Moto AKT 125 0 km con SOAT y casco"></textarea><button type="button" class="pz-del" aria-label="Quitar premio">×</button>`;
@@ -801,7 +804,7 @@ $('#addPrize').onclick=()=>{ if($$('#prizeList .prize-item').length>=10){ toast(
   if(G()) gsap.fromTo(it,{opacity:0,y:-14,scale:.96},{opacity:1,y:0,scale:1,duration:.45,ease:'back.out(1.8)',clearProps:'transform'}); };
 $('#btnCreate').onclick=()=>openCreate(); $('#btnNewTop').onclick=()=>openCreate();
 $('#btnEdit').onclick=()=>openCreate(current);
-$('#cSave').onclick=()=>{ const f=id=>$('#'+id); $$('#sheetCreate .input').forEach(i=>i.classList.remove('err'));
+$('#cSave').onclick=async()=>{ const f=id=>$('#'+id); $$('#sheetCreate .input').forEach(i=>i.classList.remove('err'));
   const name=f('cName').value.trim(), price=Math.round(+f('cPrice').value), date=f('cDate').value, lottery=f('cLottery').value.trim();
   if(!name) return shake(f('cName'));
   let start,end,pad;
@@ -816,9 +819,19 @@ $('#cSave').onclick=()=>{ const f=id=>$('#'+id); $$('#sheetCreate .input').forEa
   if(!lottery) return shake(f('cLottery'));
   const prizes=$$('#prizeList textarea').map(t=>t.value.trim()).filter(Boolean);
   const data={name,prizes,prize:'',price,date,time:f('cTime').value,lottery,org:f('cOrg').value.trim()};
-  if(editingId){ const r=state.raffles.find(x=>x.id===editingId); Object.assign(r,data);
-    if(!Object.keys(r.tickets).length) Object.assign(r,{mode:cMode,start,end,pad});
-    save(); closeSheet('sheetCreate'); current=r; showView('board'); renderBoard(true); toast('✨ Rifa actualizada'); }
+  if(editingId){ const r=state.raffles.find(x=>x.id===editingId); if(!r) return;
+    // Reubicar los números vendidos en el nuevo rango (00 → 000 si cambia la cantidad de cifras)
+    const moved={}, lost=[];
+    for(const [k,t] of Object.entries(r.tickets)){ const v=parseInt(k,10);
+      if(Number.isFinite(v)&&v>=start&&v<=end) moved[String(v).padStart(pad,'0')]=t; else lost.push(k); }
+    if(lost.length){ lost.sort();
+      const list=lost.length>8?lost.slice(0,8).join(', ')+` y ${lost.length-8} más`:lost.join(', ');
+      if(!await confirmDialog(`${lost.length} número${lost.length>1?'s quedan':' queda'} por fuera`,
+        `Con el nuevo rango (${String(start).padStart(pad,'0')}–${String(end).padStart(pad,'0')}) se eliminarán estos números vendidos y sus compradores: ${list}. ¿Continuar?`,'Sí, cambiar')) return; }
+    const rangeChanged=r.start!==start||r.end!==end||r.pad!==pad;
+    Object.assign(r,data,{mode:cMode,start,end,pad,tickets:moved,updatedAt:Date.now()});
+    save(); closeSheet('sheetCreate'); current=r; showView('board'); renderBoard(true);
+    toast(rangeChanged&&Object.keys(moved).length?`✨ Rifa actualizada · ${Object.keys(moved).length} número(s) conservados`:'✨ Rifa actualizada'); }
   else{ const r={id:uid(),createdAt:Date.now(),mode:cMode,start,end,pad,tickets:{},...data}; state.raffles.push(r); save();
     closeSheet('sheetCreate'); setTimeout(()=>openRaffle(r.id),250); toast('🎉 ¡Rifa creada!'); } };
 $('#btnDel').onclick=async()=>{ if(!current) return; if(await deleteRaffle(current.id,null)) goHome(); };
