@@ -119,6 +119,16 @@ html[data-theme=light] .del-btn{color:#b51f33}
 .prize-item{position:relative;display:flex;gap:8px;align-items:flex-start;margin-bottom:10px}
 .prize-item .pz-n{flex-shrink:0;width:38px;height:48px;display:grid;place-items:center;border-radius:12px;font-family:Orbitron,'Arial Black',sans-serif;font-weight:900;font-size:14px;color:#1a1205;background:var(--gold-grad)}
 .prize-item textarea{min-height:76px;resize:none;line-height:1.45;overflow:hidden}
+.pz-body{flex:1;min-width:0;display:grid;gap:6px}
+.pz-extra{display:none;grid-template-columns:1fr 1fr;gap:6px;padding:8px;border-radius:12px;border:1px dashed var(--line);background:rgba(232,195,90,.04)}
+#prizeList.each .pz-extra{display:grid}
+.pz-extra .pz-cap{grid-column:1/-1;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--gold)}
+.pz-extra .input{padding:10px 10px;font-size:14px}
+.pz-extra .pz-lot{grid-column:1/-1}
+.dmode-box{overflow:hidden}
+.seg.s2 button small{display:block;font-weight:500;font-size:10px;opacity:.8;margin-top:2px}
+.dr-sub{display:block;font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-weight:500;margin-top:3px}
+.dr-field.pending .dr-in{border-style:dashed}
 .prize-item .pz-del{flex-shrink:0;width:40px;height:48px;border-radius:12px;border:1px solid rgba(255,92,108,.45);background:rgba(255,92,108,.08);color:#ff9aa5;font-size:22px;line-height:1}
 .prize-item .pz-del:active{transform:scale(.9)}
 .infos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
@@ -451,6 +461,16 @@ html[data-theme=light] .wn-row,html[data-theme=light] .dr-prev{background:rgba(1
     <div class="field stagger"><label>Premios</label>
       <div id="prizeList"></div>
       <button type="button" class="btn btn-ghost btn-sm btn-block" id="addPrize"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar otro premio</button>
+      <div class="dmode-box" id="dModeBox" style="height:0">
+        <div style="padding-top:14px">
+          <label style="display:block;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:7px;font-weight:600">¿Cómo se juegan los premios?</label>
+          <div class="seg s2" id="cDMode"><div class="ind"></div>
+            <button type="button" data-d="single" class="on">Un solo número<small>se lleva todo</small></button>
+            <button type="button" data-d="each">Un número por premio<small>sorteos individuales</small></button>
+          </div>
+          <div class="note" id="dModeNote"></div>
+        </div>
+      </div>
     </div>
     <div class="field stagger"><label>Cantidad de números <em>*</em></label>
       <div class="seg" id="cMode"><div class="ind"></div>
@@ -703,9 +723,9 @@ function renderHome(anim){ const list=$('#raffleList');
   if(!state.raffles.length){ list.innerHTML=`<div class="empty"><div class="big">🎟️</div>Aún no tienes rifas.<br>Crea la primera con el botón dorado.</div>`; }
   else list.innerHTML=state.raffles.slice().sort((a,b)=>b.createdAt-a.createdAt).map(r=>{ const s=statsOf(r), dl=daysLeft(r);
     return `<div class="card raffle-card" data-id="${r.id}" role="button" tabindex="0">
-      <span class="badge">${hasDraw(r)?'🏆 '+esc(r.draw.winners.map(w=>w.num).join(' · ')):r.pad===2&&r.start===0&&r.end===99?'00-99':r.pad===3&&r.start===0&&r.end===999?'000-999':esc(r.start+'-'+r.end)}</span>
+      <span class="badge">${hasDraw(r)?'🏆 '+esc(r.draw.winners.filter(w=>w&&w.num).map(w=>w.num).join(' · ')):r.pad===2&&r.start===0&&r.end===99?'00-99':r.pad===3&&r.start===0&&r.end===999?'000-999':esc(r.start+'-'+r.end)}</span>
       <h3>${esc(r.name)}</h3>
-      <div class="meta">${prizesOf(r).length?`🏆 ${esc(prizesOf(r)[0].split('\n')[0])}${prizesOf(r).length>1?` <b style="color:var(--gold)">+${prizesOf(r).length-1} premio${prizesOf(r).length>2?'s':''}</b>`:''}<br>`:''}🎰 ${esc(r.lottery)}<br>📅 ${esc(fmtDate(r))} ${hasDraw(r)?`· <b style="color:var(--green)">Finalizada</b>`:dl>=0?`· <b style="color:var(--gold)">${dl===0?'¡Hoy!':'en '+dl+' día'+(dl>1?'s':'')}</b>`:'· <b style="color:var(--red)">ya jugó</b>'}<br>💰 ${fmtMoney(r.price)} por boleta</div>
+      <div class="meta">${prizesOf(r).length?`🏆 ${esc(prizesOf(r)[0].split('\n')[0])}${prizesOf(r).length>1?` <b style="color:var(--gold)">+${prizesOf(r).length-1} premio${prizesOf(r).length>2?'s':''}</b>`:''}<br>`:''}🎰 ${esc(r.lottery)}<br>📅 ${esc(fmtDate(r))} ${isComplete(r)?`· <b style="color:var(--green)">Finalizada</b>`:hasDraw(r)?`· <b style="color:var(--gold)">Sorteos en curso</b>`:dl>=0?`· <b style="color:var(--gold)">${dl===0?'¡Hoy!':'en '+dl+' día'+(dl>1?'s':'')}</b>`:'· <b style="color:var(--red)">ya jugó</b>'}<br>💰 ${fmtMoney(r.price)} por boleta</div>
       <div class="bar"><i data-w="${s.pct}"></i></div>
       <div class="row-between"><span style="color:var(--muted)">${s.sold} de ${s.total} vendidos</span><b style="color:var(--gold);font-family:Orbitron,'Arial Black',sans-serif">${Math.round(s.pct)}%</b></div>
       <div class="card-acts"><button class="del-btn" data-del="${r.id}" aria-label="Eliminar rifa ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Eliminar</button></div>
@@ -871,7 +891,7 @@ function setMode(m,instant){ cMode=m; const seg=$('#cMode'); setSeg(seg,$(`[data
   $('#modeNote').textContent=m==='2'?'Juega con las 2 últimas cifras de la lotería.':m==='3'?'Juega con las 3 últimas cifras de la lotería.':'Define el rango de números (máximo 5000).'; }
 $('#cMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b&&!b.disabled) setMode(b.dataset.m); });
 function openCreate(r){ editingId=r?.id||null; $('#cTitle').textContent=r?'Editar rifa':'Nueva rifa'; $('#cSave').textContent=r?'Guardar cambios':'Crear rifa';
-  $('#cName').value=r?.name||''; renderPrizeInputs(r?prizesOf(r):['']); $('#cPrice').value=r?.price??''; $('#cDate').value=r?.date||'';
+  $('#cName').value=r?.name||''; renderPrizeInputs(r?prizesOf(r):[''],r?.prizeDraws); $('#cPrice').value=r?.price??''; $('#cDate').value=r?.date||'';
   $('#cTime').value=r?.time||''; $('#cLottery').value=r?.lottery||''; $('#cOrg').value=r?.org||'';
   $('#cStart').value=r?.start??1; $('#cEnd').value=r?.end??50;
   $$('#sheetCreate .input').forEach(i=>i.classList.remove('err'));
@@ -879,13 +899,24 @@ function openCreate(r){ editingId=r?.id||null; $('#cTitle').textContent=r?'Edita
   $$('#cMode button').forEach(b=>b.disabled=false); $('#cStart').disabled=$('#cEnd').disabled=false;
   $('#editNote').classList.toggle('hidden',!sold);
   if(sold) $('#editNote').textContent=`✏️ Puedes cambiar todo, incluso la cantidad de números. Los ${sold} número${sold>1?'s':''} vendido${sold>1?'s':''} se conservan si siguen dentro del nuevo rango.`;
-  openSheet('sheetCreate'); requestAnimationFrame(()=>setMode(r?r.mode:'2',true)); }
+  openSheet('sheetCreate'); requestAnimationFrame(()=>{ setMode(r?r.mode:'2',true); setDMode(r?drawModeOf(r):'single',true); }); }
 function autoGrow(t){ t.style.height='auto'; t.style.height=Math.max(76,t.scrollHeight+2)+'px'; }
-function prizeItem(val){ const d=document.createElement('div'); d.className='prize-item';
-  d.innerHTML=`<span class="pz-n"></span><textarea class="input" rows="2" maxlength="300" placeholder="Describe el premio. Ej: Moto AKT 125 0 km con SOAT y casco"></textarea><button type="button" class="pz-del" aria-label="Quitar premio">×</button>`;
-  $('textarea',d).value=val||''; return d; }
-function numberPrizes(){ const items=$$('#prizeList .prize-item'); items.forEach((it,i)=>{ $('.pz-n',it).textContent=(i+1)+'°'; $('.pz-del',it).style.visibility=items.length>1?'visible':'hidden'; }); }
-function renderPrizeInputs(list){ const box=$('#prizeList'); box.innerHTML=''; (list.length?list:['']).forEach(v=>box.appendChild(prizeItem(v))); numberPrizes();
+function prizeItem(val,pd){ const d=document.createElement('div'); d.className='prize-item'; pd=pd||{};
+  d.innerHTML=`<span class="pz-n"></span><div class="pz-body"><textarea class="input" rows="2" maxlength="300" placeholder="Describe el premio. Ej: Moto AKT 125 0 km con SOAT y casco"></textarea>
+    <div class="pz-extra"><span class="pz-cap">Sorteo de este premio · vacío = igual a la rifa</span>
+      <input class="input pz-date" type="date" aria-label="Fecha del sorteo de este premio"><input class="input pz-time" type="time" aria-label="Hora">
+      <input class="input pz-lot" list="loterias" maxlength="60" placeholder="Lotería (si es distinta)"></div></div>
+    <button type="button" class="pz-del" aria-label="Quitar premio">×</button>`;
+  $('textarea',d).value=val||''; $('.pz-date',d).value=pd.date||''; $('.pz-time',d).value=pd.time||''; $('.pz-lot',d).value=pd.lottery||''; return d; }
+function numberPrizes(){ const items=$$('#prizeList .prize-item'); items.forEach((it,i)=>{ $('.pz-n',it).textContent=(i+1)+'°'; $('.pz-del',it).style.visibility=items.length>1?'visible':'hidden'; }); updateDModeBox(); }
+let cDMode='single';
+function setDMode(m,instant){ cDMode=m; const seg=$('#cDMode'); setSeg(seg,$(`[data-d="${m}"]`,seg)); $('#prizeList').classList.toggle('each',m==='each');
+  $('#dModeNote').textContent=m==='single'?'Se juega un solo número ganador y esa persona se lleva todos los premios.':'Cada premio se juega con su propio número ganador. Si los premios juegan en fechas o loterías distintas, escríbelas debajo de cada premio.';
+  updateDModeBox(instant); }
+function updateDModeBox(instant){ const box=$('#dModeBox'); if(!box) return; const show=$$('#prizeList .prize-item').length>1; const h=show?box.firstElementChild.scrollHeight:0;
+  if(G()&&!instant) gsap.to(box,{height:h,duration:.4,ease:'power3.inOut'}); else box.style.height=h+'px'; }
+$('#cDMode').addEventListener('click',e=>{ const b=e.target.closest('button'); if(b) setDMode(b.dataset.d); });
+function renderPrizeInputs(list,pds){ const box=$('#prizeList'); box.innerHTML=''; (list.length?list:['']).forEach((v,i)=>box.appendChild(prizeItem(v,(pds||[])[i]))); numberPrizes();
   requestAnimationFrame(()=>$$('#prizeList textarea').forEach(autoGrow)); }
 $('#prizeList').addEventListener('input',e=>{ if(e.target.tagName==='TEXTAREA') autoGrow(e.target); });
 $('#prizeList').addEventListener('click',e=>{ const del=e.target.closest('.pz-del'); if(!del) return; const it=del.closest('.prize-item');
@@ -909,8 +940,10 @@ $('#cSave').onclick=async()=>{ const f=id=>$('#'+id); $$('#sheetCreate .input').
   if(!(price>0)) return shake(f('cPrice'));
   if(!date) return shake(f('cDate'));
   if(!lottery) return shake(f('cLottery'));
-  const prizes=$$('#prizeList textarea').map(t=>t.value.trim()).filter(Boolean);
-  const data={name,prizes,prize:'',price,date,time:f('cTime').value,lottery,org:f('cOrg').value.trim()};
+  const items=$$('#prizeList .prize-item').map(it=>({p:$('textarea',it).value.trim(),pd:{date:$('.pz-date',it).value,time:$('.pz-time',it).value,lottery:$('.pz-lot',it).value.trim()}})).filter(o=>o.p);
+  const prizes=items.map(o=>o.p), drawMode=prizes.length>1?cDMode:'single';
+  const prizeDraws=drawMode==='each'?items.map(o=>o.pd):[];
+  const data={name,prizes,prize:'',price,date,time:f('cTime').value,lottery,org:f('cOrg').value.trim(),drawMode,prizeDraws};
   if(editingId){ const r=state.raffles.find(x=>x.id===editingId); if(!r) return;
     // Reubicar los números vendidos en el nuevo rango (00 → 000 si cambia la cantidad de cifras)
     const moved={}, lost=[];
@@ -920,6 +953,9 @@ $('#cSave').onclick=async()=>{ const f=id=>$('#'+id); $$('#sheetCreate .input').
       const list=lost.length>8?lost.slice(0,8).join(', ')+` y ${lost.length-8} más`:lost.join(', ');
       if(!await confirmDialog(`${lost.length} número${lost.length>1?'s quedan':' queda'} por fuera`,
         `Con el nuevo rango (${String(start).padStart(pad,'0')}–${String(end).padStart(pad,'0')}) se eliminarán estos números vendidos y sus compradores: ${list}. ¿Continuar?`,'Sí, cambiar')) return; }
+    if(hasDraw(r)&&(drawModeOf(r)!==drawMode||prizesOf(r).length!==prizes.length)){
+      if(!await confirmDialog('Cambia la forma del sorteo','Ya hay un resultado registrado. Al cambiar el tipo de sorteo o la cantidad de premios, ese resultado se borra y lo vuelves a registrar.','Continuar')) return;
+      delete r.draw; }
     const rangeChanged=r.start!==start||r.end!==end||r.pad!==pad;
     Object.assign(r,data,{mode:cMode,start,end,pad,tickets:moved,updatedAt:Date.now()});
     save(); closeSheet('sheetCreate'); current=r; showView('board'); renderBoard(true);
@@ -1153,9 +1189,21 @@ $('#blShare').onclick=async()=>{ if(!blCanvas) return; const f=await blFile();
 const hasDraw=r=>!!(r&&r.draw&&Array.isArray(r.draw.winners)&&r.draw.winners.some(w=>w&&w.num));
 const isWinNum=(r,n)=>hasDraw(r)&&r.draw.winners.some(w=>w&&w.num===n);
 const isStdRange=r=>r.start===0&&r.end===Math.pow(10,r.pad)-1;
-function drawTarget(r){ if(!r.date) return null; return new Date(r.date+'T'+(r.time||'23:59:59')); }
-function prizeSlots(r){ const p=prizesOf(r); return p.length?p:['']; }
-function prizeLabel(r,i){ const p=prizesOf(r); if(p.length<=1) return p[0]?`Premio: ${p[0].split('\n')[0]}`:'Número ganador'; return `${i+1}° premio · ${p[i].split('\n')[0]}`; }
+function drawModeOf(r){ return r.drawMode||(prizesOf(r).length>1?'each':'single'); }
+const isEach=r=>drawModeOf(r)==='each'&&prizesOf(r).length>1;
+/* Fecha, hora y lotería de cada premio (en sorteos individuales); si están vacías se usan las de la rifa */
+function pdOf(r,i){ const pd=isEach(r)&&r.prizeDraws&&r.prizeDraws[i]||{}; return {date:pd.date||r.date,time:pd.date?(pd.time||''):(pd.time||r.time),lottery:pd.lottery||r.lottery}; }
+const targetOf=pd=>pd.date?new Date(pd.date+'T'+(pd.time||'23:59:59')):null;
+function prizeSlots(r){ const p=prizesOf(r); return isEach(r)?p:[p.join('\n')]; }
+const winnersArr=r=>hasDraw(r)?r.draw.winners:[];
+function pendingIdx(r){ return prizeSlots(r).map((_,i)=>i).filter(i=>!(winnersArr(r)[i]&&winnersArr(r)[i].num)); }
+const isComplete=r=>hasDraw(r)&&pendingIdx(r).length===0;
+/* Próximo sorteo pendiente (el más cercano) */
+function nextPending(r){ const idx=pendingIdx(r); if(!idx.length) return null; let best=null;
+  idx.forEach(i=>{ const pd=pdOf(r,i), t=targetOf(pd); if(!best||(t&&(!best.t||t<best.t))) best={i,pd,t}; }); return best; }
+function drawTarget(r){ const n=nextPending(r); return n?n.t:null; }
+function prizeLabel(r,i){ const p=prizesOf(r); if(!isEach(r)){ if(p.length>1) return 'Número ganador · se lleva todos los premios'; return p[0]?`Premio: ${p[0].split('\n')[0]}`:'Número ganador'; }
+  return `${i+1}° premio · ${p[i].split('\n')[0]}`; }
 /* De lo que escriba el administrador (número completo de la lotería o solo las cifras) saca el número ganador */
 function winFromRaw(r,raw){ const d=digits(raw); if(!d) return {state:'empty'};
   let v; if(isStdRange(r)) v=parseInt(d.slice(-r.pad),10); else v=parseInt(d,10);
@@ -1169,17 +1217,19 @@ let cdTimer=null;
 function fmtLeft(ms){ const s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=s%60;
   return {d,h,m,s:x}; }
 function updateBoardCountdown(){ const r=current, el=$('#bCount'); if(!r||!el) return; el.classList.remove('due');
-  if(hasDraw(r)){ el.textContent='✔ Sorteo realizado · toca para ver el ganador'; return; }
-  const tg=drawTarget(r); if(!tg){ el.textContent='Sin fecha de sorteo'; return; }
+  if(isComplete(r)){ el.textContent=`✔ Sorteo${isEach(r)?'s':''} realizado${isEach(r)?'s':''} · toca para ver ${isEach(r)?'los ganadores':'el ganador'}`; return; }
+  const nx=nextPending(r), tg=nx&&nx.t, pre=isEach(r)?`${nx.i+1}° premio · `:'';
+  if(!tg){ el.textContent='Sin fecha de sorteo'; return; }
   const ms=tg-Date.now(), L=fmtLeft(ms);
-  if(ms<=0){ el.textContent='🎰 ¡Ya jugó! Toca aquí para registrar el ganador'; el.classList.add('due'); return; }
-  if(L.d>=1) el.textContent=`⏱ Faltan ${L.d} día${L.d>1?'s':''} ${L.h}h para el sorteo`;
-  else el.textContent=r.time?`🔥 Juega hoy · faltan ${String(L.h).padStart(2,'0')}:${String(L.m).padStart(2,'0')}:${String(L.s).padStart(2,'0')}`:'🔥 ¡El sorteo es hoy!'; }
+  if(ms<=0){ el.textContent=`🎰 ${pre}¡Ya jugó! Toca aquí para registrar el ganador`; el.classList.add('due'); return; }
+  if(L.d>=1) el.textContent=`⏱ ${pre}Faltan ${L.d} día${L.d>1?'s':''} ${L.h}h para el sorteo`;
+  else el.textContent=nx.pd.time?`🔥 ${pre}Juega hoy · faltan ${String(L.h).padStart(2,'0')}:${String(L.m).padStart(2,'0')}:${String(L.s).padStart(2,'0')}`:`🔥 ${pre}¡El sorteo es hoy!`; }
 function renderWinnerBanner(){ const r=current, b=$('#bWinner');
   if(!hasDraw(r)){ b.classList.add('hidden'); return; }
-  const ws=r.draw.winners.filter(w=>w&&w.num);
+  const ws=r.draw.winners.filter(w=>w&&w.num), pend=pendingIdx(r).length;
   b.innerHTML=ws.slice(0,1).map(w=>{ const i=winnerInfo(r,w);
-    return `<span class="wb-n">${esc(w.num)}</span><div><small>${ws.length>1?`Ganadores (${ws.length})`:'Número ganador'}</small><b>${i?'🏆 '+esc(i.name):'Número no vendido'}${ws.length>1?` <span style="color:var(--muted);font-weight:500">y ${ws.length-1} más</span>`:''}</b></div>`; }).join('');
+    const lab=isEach(r)?`Ganadores (${ws.length} de ${prizeSlots(r).length})${pend?' · faltan sorteos':''}`:(prizesOf(r).length>1?'Número ganador · se lleva todo':'Número ganador');
+    return `<span class="wb-n">${esc(w.num)}</span><div><small>${lab}</small><b>${i?'🏆 '+esc(i.name):'Número no vendido'}${ws.length>1?` <span style="color:var(--muted);font-weight:500">y ${ws.length-1} más</span>`:''}</b></div>`; }).join('');
   b.classList.remove('hidden'); }
 $('#bCount').onclick=()=>openDraw();
 $('#bWinner').onclick=()=>openDraw();
@@ -1190,11 +1240,11 @@ setInterval(()=>{ if(current&&!$('#view-board').classList.contains('hidden')) up
 function updateDrawCd(){ const r=current; if(!r) return; const tg=drawTarget(r), ms=tg?tg-Date.now():0, L=fmtLeft(ms);
   [['cdD',L.d],['cdH',L.h],['cdM',L.m],['cdS',L.s]].forEach(([id,v])=>{ const el=$('#'+id), t=String(v).padStart(2,'0'); if(el.textContent!==t){ el.textContent=t;
     if(G()&&id==='cdS') gsap.fromTo(el,{y:-6,opacity:.4},{y:0,opacity:1,duration:.35,ease:'power2.out'}); } });
-  const msg=$('#drCdMsg');
-  if(hasDraw(r)){ msg.textContent='✔ Resultado registrado'; msg.className='cd-msg due'; }
+  const msg=$('#drCdMsg'), nx=nextPending(r), pre=nx&&isEach(r)?`${nx.i+1}° premio: `:'';
+  if(isComplete(r)){ msg.textContent=isEach(r)?'✔ Todos los premios ya tienen ganador':'✔ Resultado registrado'; msg.className='cd-msg due'; }
   else if(!tg){ msg.textContent='Agrega la fecha del sorteo en Editar'; msg.className='cd-msg'; }
-  else if(ms<=0){ msg.textContent='🎰 ¡Ya jugó! Escribe el resultado de la lotería'; msg.className='cd-msg due'; }
-  else { msg.textContent=r.time?'Faltan para el sorteo':'Faltan para el día del sorteo (sin hora definida)'; msg.className='cd-msg'; } }
+  else if(ms<=0){ msg.textContent=`🎰 ${pre}¡Ya jugó! Escribe el resultado de la lotería`; msg.className='cd-msg due'; }
+  else { msg.textContent=pre+(nx.pd.time?'faltan para el sorteo':'faltan para el día del sorteo (sin hora definida)'); msg.className='cd-msg'; } }
 function drPreview(i){ const r=current, inp=$(`#drFields .dr-in[data-i="${i}"]`), box=$(`#drFields .dr-prev[data-i="${i}"]`); const w=winFromRaw(r,inp.value);
   box.className='dr-prev';
   if(w.state==='empty'){ box.innerHTML=isStdRange(r)?`Escribe el número que salió en la lotería: se toman las últimas ${r.pad} cifras.`:`Escribe el número ganador (${String(r.start).padStart(r.pad,'0')}–${String(r.end).padStart(r.pad,'0')}).`; return; }
@@ -1204,28 +1254,33 @@ function drPreview(i){ const r=current, inp=$(`#drFields .dr-in[data-i="${i}"]`)
   else { box.classList.add('free'); box.innerHTML=`${cut}<span class="n">${w.num}</span><span>Este número <b>no se vendió</b>: no hay ganador.</span>`; }
   if(G()) gsap.fromTo(box.querySelector('.n'),{scale:.5},{scale:1,duration:.5,ease:'back.out(2.5)'}); }
 function openDraw(){ const r=current; if(!r) return;
-  $('#drWhen').innerHTML=`Juega con <b>${esc(r.lottery)}</b><br>${esc(fmtDate(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}`;
+  const nx=nextPending(r), pd0=nx?nx.pd:pdOf(r,0);
+  $('#drWhen').innerHTML=isEach(r)?`<b>Sorteos individuales</b> · un número por premio<br>${nx?`Próximo: ${nx.i+1}° premio con <b>${esc(pd0.lottery)}</b>, ${esc(fmtDate(pd0,{weekday:'long',day:'numeric',month:'long'}))}`:'Todos los premios ya se jugaron'}`
+    :`Juega con <b>${esc(r.lottery)}</b><br>${esc(fmtDate(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}${prizesOf(r).length>1?'<br>Un solo número ganador se lleva <b>todos los premios</b>':''}`;
   const slots=prizeSlots(r);
-  $('#drFields').innerHTML=slots.map((p,i)=>{ const w=hasDraw(r)?r.draw.winners[i]:null;
-    return `<div class="field dr-field"><label><span>${esc(prizeLabel(r,i))}</span></label>
+  $('#drFields').innerHTML=slots.map((p,i)=>{ const w=hasDraw(r)?r.draw.winners[i]:null, pd=pdOf(r,i);
+    const sub=isEach(r)?`<small class="dr-sub">🎰 ${esc(pd.lottery)} · ${esc(fmtDate(pd,{weekday:'short',day:'numeric',month:'short'}))}${w&&w.num?'':' · pendiente'}</small>`:'';
+    return `<div class="field dr-field${w&&w.num?'':' pending'}"><label><span>${esc(prizeLabel(r,i))}${sub}</span></label>
       <input class="input dr-in" data-i="${i}" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="${isStdRange(r)?'Ej: 48'+'5'.repeat(Math.max(0,r.pad-1)):'Número'}" value="${esc(w?.raw||w?.num||'')}">
       <div class="dr-prev" data-i="${i}"></div></div>`; }).join('');
   slots.forEach((_,i)=>drPreview(i));
   const done=hasDraw(r); $('#drAnnounce').classList.toggle('hidden',!done); $('#drClear').classList.toggle('hidden',!done);
+  $('#drAnnounce').lastChild.textContent=done&&isEach(r)&&!isComplete(r)?'Anunciar ganadores hasta ahora':'Anunciar ganador a todos';
   $('#drSave').innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>${done?'Actualizar resultado':'Guardar resultado'}`;
   updateDrawCd(); openSheet('sheetDraw'); }
 $('#drFields').addEventListener('input',e=>{ const i=e.target.dataset.i; if(i!==undefined) drPreview(+i); });
 $('#drSave').onclick=()=>{ const r=current, ins=$$('#drFields .dr-in'), winners=[];
   for(const inp of ins){ const w=winFromRaw(r,inp.value);
-    if(w.state==='empty'){ toast('Escribe el número ganador','err'); return shake(inp); }
+    if(w.state==='empty'){ if(isEach(r)){ winners.push(null); continue; } toast('Escribe el número ganador','err'); return shake(inp); }
     if(w.state==='out'){ toast('Ese número no está dentro de la rifa','err'); return shake(inp); }
     winners.push({num:w.num,raw:digits(inp.value)}); }
-  const prev=r.draw||{};
-  const same=prev.winners&&prev.winners.map(w=>w.num).join()===winners.map(w=>w.num).join();
+  if(!winners.some(Boolean)){ toast('Escribe al menos un número ganador','err'); return shake(ins[0]); }
+  const prev=r.draw||{}, sig=a=>(a||[]).map(w=>w?w.num:'-').join();
+  const same=prev.winners&&sig(prev.winners)===sig(winners);
   r.draw={winners,at:prev.at&&same?prev.at:Date.now(),sent:same?(prev.sent||{}):{}};
   save(); closeSheet('sheetDraw');
   setTimeout(()=>{ renderBoard(false); winnerCelebrate(); setTimeout(()=>openWin(),900); },380);
-  const i=winnerInfo(r,winners[0]); toast(i?`🏆 ¡Ganó ${i.name} con el ${winners[0].num}!`:`Número ganador ${winners[0].num} (no vendido)`); };
+  const fw=winners.filter(Boolean).slice(-1)[0], i=winnerInfo(r,fw); toast(i?`🏆 ¡Ganó ${i.name} con el ${fw.num}!`:`Número ganador ${fw.num} (no vendido)`); };
 $('#drClear').onclick=async()=>{ if(!await confirmDialog('¿Borrar el resultado?','Se quitará el número ganador de esta rifa. Podrás registrarlo de nuevo.','Borrar')) return;
   delete current.draw; save(); closeSheet('sheetDraw'); setTimeout(()=>renderBoard(false),380); toast('Resultado borrado'); };
 $('#drAnnounce').onclick=()=>{ closeSheet('sheetDraw'); setTimeout(()=>openWin(),420); };
@@ -1253,7 +1308,7 @@ async function buildWinner(r){
   const W=1080,H=1920,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
   const OR='Orbitron, Arial Black, sans-serif', IN='Inter, Arial, sans-serif', rand=rng(r.id+'w');
   const gold=(a,b)=>{ const g=x.createLinearGradient(a,0,b,0); g.addColorStop(0,'#fff1b8'); g.addColorStop(.35,'#e8c35a'); g.addColorStop(.7,'#b8892b'); g.addColorStop(1,'#f6dc8a'); return g; };
-  const ws=r.draw.winners.filter(w=>w&&w.num), multi=ws.length>1;
+  const ws=r.draw.winners.filter(w=>w&&w.num), multi=isEach(r), slotsN=prizeSlots(r).length, allPz=prizesOf(r);
   // Fondo, rayos y confeti
   x.fillStyle='#050507'; x.fillRect(0,0,W,H);
   const cy0=multi?760:880;
@@ -1261,8 +1316,8 @@ async function buildWinner(r){
   x.save(); x.translate(W/2,cy0); for(let i=0;i<28;i++){ x.rotate(Math.PI*2/28); x.fillStyle=i%2?'rgba(232,195,90,.07)':'rgba(255,241,184,.035)';
     x.beginPath(); x.moveTo(0,0); x.lineTo(-60,-1300); x.lineTo(60,-1300); x.closePath(); x.fill(); } x.restore();
   const cols=['#e8c35a','#fff1b8','#ff6b78','#1fe08f','#ffffff','#b8892b','#ff4d5e'];
-  const nRows=Math.min(ws.length,6), rowsH=Math.min(250,(H-330-640)/Math.max(1,nRows))*nRows, rowsTop=multi?640+((H-330-640)-rowsH)/2:0;
-  const avoid=multi?[[0,0,W,330],[60,rowsTop-10,W-60,rowsTop+rowsH+10],[0,H-300,W,H]]:[[0,0,W,330],[0,1150,W,1480],[0,H-300,W,H],[300,600,780,1140]];
+  const nRows=Math.min(slotsN,6), rowsH=Math.min(250,(H-330-640)/Math.max(1,nRows))*nRows, rowsTop=multi?640+((H-330-640)-rowsH)/2:0;
+  const avoid=multi?[[0,0,W,330],[60,rowsTop-10,W-60,rowsTop+rowsH+10],[0,H-300,W,H]]:[[0,0,W,330],[0,1150,W,H-300+20],[0,H-300,W,H],[300,600,780,1140]];
   for(let i=0,k=0;i<170&&k<2000;k++){ const px=rand()*W, py=rand()*H, w=10+rand()*16, h=5+rand()*8;
     if(avoid.some(([a,b,c2,d])=>px>a&&px<c2&&py>b&&py<d)) continue; i++; x.save(); x.translate(px,py); x.rotate(rand()*Math.PI);
     x.globalAlpha=.35+rand()*.5; x.fillStyle=cols[i%cols.length]; if(i%5===0){ x.beginPath(); x.arc(0,0,w*.35,0,Math.PI*2); x.fill(); } else x.fillRect(-w/2,-h/2,w,h); x.restore(); }
@@ -1272,8 +1327,9 @@ async function buildWinner(r){
   let y=112; x.font=`700 28px ${OR}`; x.fillStyle='#e8c35a'; if('letterSpacing' in x) x.letterSpacing='12px'; x.fillText('★ RIFAPP ★',W/2,y); if('letterSpacing' in x) x.letterSpacing='0px';
   let ts=46; x.font=`900 ${ts}px ${OR}`; let lines=wrap(x,r.name.toUpperCase(),940).slice(0,2); y+=72;
   x.fillStyle='#fff7da'; lines.forEach((l,i)=>{ fitFont(x,l,960,ts,900,OR); x.fillText(l,W/2,y+i*ts*1.15); }); y+=(lines.length-1)*ts*1.15;
-  y+=118; const hs=fitFont(x,'¡TENEMOS GANADOR!',980,96,900,OR); x.font=`900 ${hs}px ${OR}`;
-  x.shadowColor='rgba(232,195,90,.75)'; x.shadowBlur=36; x.fillStyle=gold(60,1020); x.fillText('¡TENEMOS GANADOR!',W/2,y); x.shadowBlur=0;
+  const head=multi&&ws.length>1?'¡TENEMOS GANADORES!':'¡TENEMOS GANADOR!';
+  y+=118; const hs=fitFont(x,head,980,96,900,OR); x.font=`900 ${hs}px ${OR}`;
+  x.shadowColor='rgba(232,195,90,.75)'; x.shadowBlur=36; x.fillStyle=gold(60,1020); x.fillText(head,W/2,y); x.shadowBlur=0;
   if(!multi){
     const w=ws[0], info=winnerInfo(r,w), cx=W/2, cy=cy0, R=215;
     drawTrophy(x,cx,cy-R-70,120,gold(cx-60,cx+60));
@@ -1288,29 +1344,35 @@ async function buildWinner(r){
     if(info){ const nm=info.name; const fs=fitFont(x,nm,960,84,800,IN); x.font=`800 ${fs}px ${IN}`; x.fillStyle='#ffffff'; x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=14; x.fillText(nm,W/2,y); x.shadowBlur=0;
       y+=62; x.font=`600 34px ${IN}`; x.fillStyle='#e8c35a'; x.fillText('🎉 ¡Felicitaciones! 🎉',W/2,y); }
     else { x.font=`800 64px ${IN}`; x.fillStyle='#ffffff'; x.fillText('Número no vendido',W/2,y); y+=58; x.font=`500 32px ${IN}`; x.fillStyle='#bdb49a'; x.fillText('Este número no tenía dueño',W/2,y); }
-    const p=prizesOf(r)[0]; if(p){ y+=84; let t='🏆 '+p.replace(/\s*\n+\s*/g,' · '); const fs=fitFont(x,t,940,40,'600',IN); x.font=`600 ${fs}px ${IN}`;
-      if(x.measureText(t).width>940){ while(t.length>4&&x.measureText(t+'…').width>940) t=t.slice(0,-1); t+='…'; } x.fillStyle='#fff1c9'; x.fillText(t,W/2,y); }
+    const clip=(t,mw)=>{ if(x.measureText(t).width>mw){ while(t.length>4&&x.measureText(t+'…').width>mw) t=t.slice(0,-1); t+='…'; } return t; };
+    if(allPz.length===1){ y+=84; let t='🏆 '+allPz[0].replace(/\s*\n+\s*/g,' · '); const fs=fitFont(x,t,940,40,'600',IN); x.font=`600 ${fs}px ${IN}`; x.fillStyle='#fff1c9'; x.fillText(clip(t,940),W/2,y); }
+    else if(allPz.length>1){ y+=76; x.font=`700 26px ${IN}`; x.fillStyle='#e8c35a'; if('letterSpacing' in x) x.letterSpacing='5px'; x.fillText('SE LLEVA TODOS LOS PREMIOS',W/2,y); if('letterSpacing' in x) x.letterSpacing='0px';
+      const maxL=Math.min(allPz.length,4); allPz.slice(0,maxL).forEach((p,i)=>{ y+=50; let t='🏆 '+p.replace(/\s*\n+\s*/g,' · '); const fs=fitFont(x,t,920,36,'600',IN); x.font=`600 ${fs}px ${IN}`; x.fillStyle='#fff1c9'; x.fillText(clip(t,920),W/2,y); });
+      if(allPz.length>maxL){ y+=42; x.font=`600 26px ${IN}`; x.fillStyle='#e8c35a'; x.fillText(`+ ${allPz.length-maxL} premio(s) más`,W/2,y); } }
   } else {
     // Varios premios: una tarjeta por premio
     const n=nRows, rowH=rowsH/n, top=rowsTop, pz=prizesOf(r);
     drawTrophy(x,W/2,top-92,90,gold(W/2-50,W/2+50));
-    r.draw.winners.slice(0,6).forEach((w,i)=>{ if(!w) return; const ry=top+i*rowH, info=winnerInfo(r,w), hh=rowH-20;
-      x.fillStyle='rgba(20,17,10,.85)'; rr(x,70,ry,W-140,hh,26); x.fill(); x.strokeStyle=i===0?gold(70,W-70):'rgba(232,195,90,.45)'; x.lineWidth=i===0?5:2; rr(x,70,ry,W-140,hh,26); x.stroke();
-      const cr=Math.min(78,hh*.4), ccx=70+30+cr, ccy=ry+hh/2;
-      x.fillStyle=gold(ccx-cr,ccx+cr); x.beginPath(); x.arc(ccx,ccy,cr,0,Math.PI*2); x.fill();
-      x.fillStyle='#1a1205'; x.textBaseline='middle'; const nfs=fitFont(x,w.num,cr*1.6,cr*.9,900,OR); x.font=`900 ${nfs}px ${OR}`; x.fillText(w.num,ccx,ccy+3);
+    prizeSlots(r).slice(0,6).forEach((_,i)=>{ const w=r.draw.winners[i]&&r.draw.winners[i].num?r.draw.winners[i]:null, pend=!w; const ry=top+i*rowH, info=w&&winnerInfo(r,w), hh=rowH-20;
+      x.fillStyle=pend?'rgba(20,17,10,.6)':'rgba(20,17,10,.85)'; rr(x,70,ry,W-140,hh,26); x.fill(); x.strokeStyle=pend?'rgba(232,195,90,.25)':i===0?gold(70,W-70):'rgba(232,195,90,.45)'; x.lineWidth=!pend&&i===0?5:2;
+      if(pend) x.setLineDash([12,10]); rr(x,70,ry,W-140,hh,26); x.stroke(); x.setLineDash([]);
+      const cr=Math.min(78,hh*.4), ccx=70+30+cr, ccy=ry+hh/2, numT=pend?'?':w.num;
+      x.fillStyle=pend?'rgba(232,195,90,.18)':gold(ccx-cr,ccx+cr); x.beginPath(); x.arc(ccx,ccy,cr,0,Math.PI*2); x.fill();
+      x.fillStyle=pend?'#e8c35a':'#1a1205'; x.textBaseline='middle'; const nfs=fitFont(x,numT,cr*1.6,cr*.9,900,OR); x.font=`900 ${nfs}px ${OR}`; x.fillText(numT,ccx,ccy+3);
       x.textAlign='left'; const tx=ccx+cr+34, maxw=W-70-30-tx;
       let lab=`${i+1}° PREMIO`+(pz[i]?' · '+pz[i].split('\n')[0]:''); let lf=fitFont(x,lab,maxw,26,'700',IN); x.font=`700 ${lf}px ${IN}`;
       if(x.measureText(lab).width>maxw){ while(lab.length>4&&x.measureText(lab+'…').width>maxw) lab=lab.slice(0,-1); lab+='…'; }
       x.fillStyle='#e8c35a'; x.fillText(lab,tx,ccy-hh*.17);
-      const nm=info?info.name:'Número no vendido'; const nf=fitFont(x,nm,maxw,info?50:40,'800',IN); x.font=`800 ${nf}px ${IN}`; x.fillStyle=info?'#ffffff':'#bdb49a'; x.fillText(nm,tx,ccy+hh*.17);
+      const pdi=pdOf(r,i); const nm=pend?`Pendiente · juega ${fmtDate({date:pdi.date,time:''},{day:'numeric',month:'short'})}`:info?info.name:'Número no vendido';
+      const nf=fitFont(x,nm,maxw,info?50:36,'800',IN); x.font=`800 ${nf}px ${IN}`; x.fillStyle=info?'#ffffff':'#bdb49a'; x.fillText(nm,tx,ccy+hh*.17);
       x.textAlign='center'; x.textBaseline='alphabetic'; });
   }
   // Datos del sorteo
   const by=H-250; x.fillStyle='rgba(232,195,90,.08)'; rr(x,70,by,W-140,120,24); x.fill(); x.strokeStyle='rgba(232,195,90,.4)'; x.lineWidth=2; x.stroke();
-  const raws=ws.map(w=>w.raw).filter(Boolean); let l1=`🎰 ${r.lottery}`+(raws.length&&!multi&&raws[0]!==ws[0].num?` · Resultado ${raws[0]}`:'');
+  const pds=prizeSlots(r).map((_,i)=>pdOf(r,i)), sameLot=pds.every(p=>p.lottery===pds[0].lottery), sameDate=pds.every(p=>p.date===pds[0].date&&p.time===pds[0].time);
+  const raws=ws.map(w=>w.raw).filter(Boolean); let l1=multi&&!sameLot?'🎰 Sorteos individuales por premio':`🎰 ${multi?pds[0].lottery:r.lottery}`+(raws.length&&!multi&&raws[0]!==ws[0].num?` · Resultado ${raws[0]}`:'');
   const f1=fitFont(x,l1,880,34,'700',IN); x.font=`700 ${f1}px ${IN}`; x.fillStyle='#ffffff'; x.fillText(l1,W/2,by+50);
-  const l2='Jugó el '+fmtDate(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'}); const f2=fitFont(x,l2,880,28,'500',IN); x.font=`500 ${f2}px ${IN}`; x.fillStyle='#c9b98a'; x.fillText(l2,W/2,by+94);
+  const l2=multi&&!sameDate?'Cada premio con su propio número y fecha':'Jugó el '+fmtDate(multi?pds[0]:r,{weekday:'long',day:'numeric',month:'long',year:'numeric'}); const f2=fitFont(x,l2,880,28,'500',IN); x.font=`500 ${f2}px ${IN}`; x.fillStyle='#c9b98a'; x.fillText(l2,W/2,by+94);
   x.font=`800 36px ${IN}`; x.fillStyle=gold(200,880); x.fillText('¡Gracias a todos por participar! 🍀',W/2,H-72);
   return c; }
 
@@ -1318,13 +1380,18 @@ async function buildWinner(r){
 let wnCanvas=null;
 const wnName=()=>`ganador-${slug(current.name)}.png`;
 function buyerKey(b){ return digits(b.phone)||b.name.trim().toLowerCase(); }
-function winnersText(r){ return r.draw.winners.map((w,i)=>{ if(!w) return ''; const inf=winnerInfo(r,w), pz=prizesOf(r)[i];
-  return `${r.draw.winners.length>1?(i+1)+'° premio'+(pz?' ('+pz.split('\n')[0]+')':'')+': ':''}*${w.num}* — ${inf?inf.name:'no vendido'}`; }).filter(Boolean).join('\n'); }
-function announceMsg(r,b){ const mine=b.nums.map(x=>x.n), wonIdx=r.draw.winners.map((w,i)=>w&&mine.includes(w.num)?i:-1).filter(i=>i>=0);
-  const when=fmtDate(r,{weekday:'long',day:'numeric',month:'long'});
-  if(wonIdx.length){ const lines=wonIdx.map(i=>{ const pz=prizesOf(r)[i]; return `🏆 Número *${r.draw.winners[i].num}*${pz?' — '+pz.split('\n')[0]:''}`; }).join('\n');
-    return `🎉 ¡FELICITACIONES ${b.name.toUpperCase()}! 🎉\n¡Eres el feliz ganador de la rifa *${r.name}*!\n${lines}\n🎰 Jugó con ${r.lottery} el ${when.replace(/\.$/,'')}.\nPronto nos comunicamos contigo para la entrega del premio. 🥳`; }
-  return `Hola ${b.name} 👋\nYa jugó la rifa *${r.name}* con ${r.lottery} (${when}).\n${r.draw.winners.length>1?'🏆 Ganadores:\n':'🏆 Número ganador: '}${winnersText(r)}\nTus números: ${mine.join(', ')}.\n¡Gracias por participar y mucha suerte en la próxima! 🍀`; }
+function winnersText(r){ if(!isEach(r)){ const w=r.draw.winners[0]; if(!w) return ''; const inf=winnerInfo(r,w); return `*${w.num}* — ${inf?inf.name:'no vendido'}`; }
+  return prizeSlots(r).map((_,i)=>{ const w=r.draw.winners[i], pz=prizesOf(r)[i], pd=pdOf(r,i), lab=`${i+1}° premio${pz?' ('+pz.split('\n')[0]+')':''}: `;
+    if(!w||!w.num) return `${lab}pendiente, juega ${fmtDate(pd,{weekday:'long',day:'numeric',month:'long'}).replace(/\.$/,'')}`;
+    const inf=winnerInfo(r,w); return `${lab}*${w.num}* — ${inf?inf.name:'no vendido'}`; }).join('\n'); }
+function announceMsg(r,b){ const mine=b.nums.map(x=>x.n), wonIdx=r.draw.winners.map((w,i)=>w&&w.num&&mine.includes(w.num)?i:-1).filter(i=>i>=0);
+  const each=isEach(r), when=fmtDate(r,{weekday:'long',day:'numeric',month:'long'}).replace(/\.$/,''), pend=pendingIdx(r).length;
+  if(wonIdx.length){ let lines;
+    if(!each){ const all=prizesOf(r); lines=`🏆 Número *${r.draw.winners[0].num}*`+(all.length>1?`\nTe llevas *todos los premios*:\n${all.map(p=>'• '+p.split('\n')[0]).join('\n')}`:all[0]?` — ${all[0].split('\n')[0]}`:'')+`\n🎰 Jugó con ${r.lottery} el ${when}.`; }
+    else lines=wonIdx.map(i=>{ const pz=prizesOf(r)[i], pd=pdOf(r,i); return `🏆 ${i+1}° premio${pz?' ('+pz.split('\n')[0]+')':''} con el número *${r.draw.winners[i].num}*\n🎰 ${pd.lottery}, ${fmtDate(pd,{weekday:'long',day:'numeric',month:'long'}).replace(/\.$/,'')}`; }).join('\n');
+    return `🎉 ¡FELICITACIONES ${b.name.toUpperCase()}! 🎉\n¡Eres el feliz ganador de la rifa *${r.name}*!\n${lines}\nPronto nos comunicamos contigo para la entrega del premio. 🥳`; }
+  if(!each) return `Hola ${b.name} 👋\nYa jugó la rifa *${r.name}* con ${r.lottery} (${when}).\n🏆 Número ganador: ${winnersText(r)}${prizesOf(r).length>1?' (se lleva todos los premios)':''}\nTus números: ${mine.join(', ')}.\n¡Gracias por participar y mucha suerte en la próxima! 🍀`;
+  return `Hola ${b.name} 👋\nResultados de la rifa *${r.name}*:\n${winnersText(r)}\nTus números: ${mine.join(', ')}.\n${pend?'¡Todavía tienes oportunidad en los sorteos que faltan! 🍀':'¡Gracias por participar y mucha suerte en la próxima! 🍀'}`; }
 function wnBuyers(){ const r=current; return groupBuyers().filter(b=>validWa(b.phone)).map(b=>({...b,key:buyerKey(b),win:b.nums.some(x=>isWinNum(r,x.n))}))
   .sort((a,b)=>(b.win-a.win)); }
 function renderWnList(){ const r=current, list=wnBuyers(), sent=r.draw.sent||{}, done=list.filter(b=>sent[b.key]).length, noPhone=groupBuyers().length-list.length;
