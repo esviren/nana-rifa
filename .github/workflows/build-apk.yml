@@ -1,4 +1,4 @@
-name: Compilar APK de NANA RIFA
+name: Compilar APK de RIFAPP
 
 on:
   push:
@@ -44,20 +44,20 @@ jobs:
       - name: Renombrar APK
         run: |
           mkdir -p dist
-          cp android/app/build/outputs/apk/release/app-release.apk "dist/NANA-RIFA-v1.0.${{ github.run_number }}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "dist/RIFAPP-v1.0.${{ github.run_number }}.apk"
           ls -la dist
 
       - uses: actions/upload-artifact@v4
         with:
-          name: NANA-RIFA-apk
+          name: RIFAPP-apk
           path: dist/*.apk
 
       - name: Publicar versión descargable
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v1.0.${{ github.run_number }}
-          name: NANA RIFA v1.0.${{ github.run_number }}
+          name: RIFAPP v1.0.${{ github.run_number }}
           body: |
-            APK de NANA RIFA para Android. Descarga el archivo .apk de abajo e instálalo en el celular.
+            APK de RIFAPP para Android. Descarga el archivo .apk de abajo e instálalo en el celular.
             Si ya tenías una versión instalada, esta se instala encima sin borrar tus rifas.
           files: dist/*.apk

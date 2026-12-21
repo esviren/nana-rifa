@@ -24,11 +24,11 @@ import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Puente nativo de NANA RIFA.
+ * Puente nativo de RIFAPP.
  *  - sendWhatsApp: abre el chat del número indicado con la imagen y el texto ya adjuntos.
  *  - share: hoja de compartir de Android.
- *  - saveImage: guarda en la galería (Imágenes/NanaRifa).
- *  - saveFile: guarda en Descargas/NanaRifa (CSV, respaldos).
+ *  - saveImage: guarda en la galería (Imágenes/RIFAPP).
+ *  - saveFile: guarda en Descargas/RIFAPP (CSV, respaldos).
  *  - openUrl: abre un enlace en la app que corresponda.
  */
 @CapacitorPlugin(name = "NanaNative")
@@ -217,7 +217,7 @@ public class NanaNativePlugin extends Plugin {
         ContentValues values = new ContentValues();
         values.put(MediaStore.MediaColumns.DISPLAY_NAME, filename);
         values.put(MediaStore.MediaColumns.MIME_TYPE, mime);
-        String folder = (image ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOWNLOADS) + "/NanaRifa";
+        String folder = (image ? Environment.DIRECTORY_PICTURES : Environment.DIRECTORY_DOWNLOADS) + "/RIFAPP";
         values.put(MediaStore.MediaColumns.RELATIVE_PATH, folder);
         values.put(MediaStore.MediaColumns.IS_PENDING, 1);
 
@@ -238,7 +238,7 @@ public class NanaNativePlugin extends Plugin {
             resolver.update(item, done, null, null);
             JSObject r = new JSObject();
             r.put("saved", true);
-            r.put("folder", image ? "Galería › NanaRifa" : "Descargas › NanaRifa");
+            r.put("folder", image ? "Galería › RIFAPP" : "Descargas › RIFAPP");
             r.put("uri", item.toString());
             call.resolve(r);
         } catch (Exception e) {

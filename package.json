@@ -2,7 +2,7 @@
   "name": "nana-rifa",
   "version": "1.0.0",
   "private": true,
-  "description": "NANA RIFA - gestor de rifas",
+  "description": "RIFAPP - gestor de rifas",
   "scripts": {
     "sync": "npx cap sync android"
   },

@@ -1,9 +1,9 @@
-# NANA RIFA
+# RIFAPP
 
-Gestor de rifas para Android: crea rifas (00–99, 000–999 o rango manual), asigna números, controla pagos, exporta CSV, genera la imagen para el estado de WhatsApp y la boleta de cada comprador.
+Gestor de rifas para Android (antes NANA RIFA): crea rifas (00–99, 000–999 o rango manual), asigna números, controla pagos, exporta CSV, genera la imagen para el estado de WhatsApp la boleta de cada comprador y el anuncio del ganador del sorteo.
 
 ## Descargar la app
-Ve a **Releases** (columna derecha del repositorio) y descarga el archivo `NANA-RIFA-v1.0.X.apk` más reciente.
+Ve a **Releases** (columna derecha del repositorio) y descarga el archivo `RIFAPP-v1.0.X.apk` más reciente.
 
 ## Cómo está hecho
 - `web/nana-rifa.html` — la app completa en un solo archivo (también funciona en el navegador).

@@ -1,5 +1,5 @@
 /* =========================================================
-   NANA RIFA · Puente nativo Android (Capacitor)
+   RIFAPP · Puente nativo Android (Capacitor)
    Se carga después del script principal. Si la app corre en
    el navegador normal, este archivo no cambia nada.
    ========================================================= */
@@ -59,6 +59,20 @@
       console.error(e);
     }
   };
+
+  /* ---------- Imagen + texto directo al chat de un número (ganador, boletas) ---------- */
+  window.sendImageWa = async function (phone, msg, canvas, filename) {
+    const n = waNumber(phone);
+    if (!n) { toast('Número de WhatsApp no válido', 'err'); return; }
+    toast('📲 Abriendo el chat de WhatsApp…');
+    try {
+      const r = await NN.sendWhatsApp({ phone: n, text: msg, base64: canvasB64(canvas), filename });
+      if (r && r.app === 'url') toast('WhatsApp no está instalado en este celular', 'err');
+    } catch (e) { toast('No se pudo abrir WhatsApp', 'err'); console.error(e); }
+  };
+  window.shareCanvas = (canvas, filename, text) =>
+    NN.share({ base64: canvasB64(canvas), filename, mime: 'image/png', message: text || '', title: 'Compartir' })
+      .catch(() => toast('No se pudo compartir', 'err'));
 
   const nativeShare = (canvas, filename, message, title) =>
     NN.share({ base64: canvasB64(canvas), filename, mime: 'image/png', message: message || '', title: title || 'Compartir' })

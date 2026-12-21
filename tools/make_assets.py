@@ -1,4 +1,4 @@
-"""Genera el ícono y las pantallas de inicio de NANA RIFA.
+"""Genera el ícono y las pantallas de inicio de RIFAPP.
 Uso: python3 tools/make_assets.py  (necesita Pillow y /tmp/orbitron900.ttf)"""
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 import math, glob, os
@@ -33,8 +33,8 @@ def ticket(S):
     px = int(W * .70)
     for y in range(int(H * .1), int(H * .9), int(H * .11)):
         dd.rounded_rectangle([px - int(W * .008), y, px + int(W * .008), y + int(H * .06)], radius=3, fill=(26, 18, 5, 200))
-    f = ImageFont.truetype(FONT, int(H * .46))
-    dd.text((int(W * .36), int(H * .5)), "NR", font=f, fill=(26, 18, 5, 255), anchor='mm')
+    f = ImageFont.truetype(FONT, int(H * .62))
+    dd.text((int(W * .36), int(H * .5)), "R", font=f, fill=(26, 18, 5, 255), anchor='mm')
     cx, cy, rr = int(W * .85), int(H * .5), int(H * .17)
     pts = []
     for i in range(10):
@@ -73,7 +73,7 @@ def splash(w, h, path):
     ic = compose(int(s * .5), False, .95); im.alpha_composite(ic, ((w - ic.width) // 2, int(h / 2 - ic.height * .62)))
     fs = int(s * .085); ft = ImageFont.truetype(FONT, fs)
     txt = Image.new('RGBA', (w, int(fs * 1.6)), (0, 0, 0, 0))
-    ImageDraw.Draw(txt).text((w // 2, int(fs * .8)), "NANA RIFA", font=ft, fill=(255, 255, 255, 255), anchor='mm')
+    ImageDraw.Draw(txt).text((w // 2, int(fs * .8)), "RIFAPP", font=ft, fill=(255, 255, 255, 255), anchor='mm')
     gg = gold_grad(w, txt.height).convert('RGBA'); gg.putalpha(txt.split()[3])
     im.alpha_composite(gg, (0, int(h / 2 + ic.height * .28)))
     im.convert('RGB').save(path)

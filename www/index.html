@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>NANA RIFA · Gestor de Rifas</title>
+<title>RIFAPP · Gestor de Rifas</title>
 <link href="fonts.css" rel="stylesheet">
 <script src="capacitor.js"></script>
 <script src="gsap.min.js"></script>
@@ -284,6 +284,47 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
 .chk input:checked+span{background:var(--gold-grad);transform:scale(1.08)}
 .chk input:checked+span::after{content:"✓";color:#1a1205;font-weight:900;font-size:14px}
 
+/* ===== Sorteo / Ganador ===== */
+.winner-banner{display:flex;align-items:center;gap:12px;margin-top:12px;padding:12px 14px;border-radius:14px;cursor:pointer;
+  background:linear-gradient(135deg,rgba(232,195,90,.22),rgba(232,195,90,.06));border:1px solid var(--gold);box-shadow:0 0 24px -8px rgba(232,195,90,.6)}
+.winner-banner .wb-n{font-family:Orbitron,'Arial Black',sans-serif;font-weight:900;font-size:22px;color:#1a1205;background:var(--gold-grad);border-radius:10px;padding:6px 10px;flex-shrink:0}
+.winner-banner small{display:block;font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--muted)}
+.winner-banner b{display:block;font-size:15px;color:var(--gold-3)}
+.countdown.live{cursor:pointer}
+.countdown.due{color:#1a1205;background:var(--gold-grad);border-color:transparent;animation:duePulse 1.6s ease-in-out infinite}
+@keyframes duePulse{50%{box-shadow:0 0 22px rgba(232,195,90,.8)}}
+.cell.win{background:var(--gold-grad)!important;color:#1a1205!important;border:0!important;z-index:1;
+  box-shadow:0 0 0 3px #fff4c4,0 0 22px 4px rgba(232,195,90,.9)!important;animation:winGlow 1.8s ease-in-out infinite}
+.cell.win::before{content:"🏆";position:absolute;top:-9px;right:-7px;font-size:14px;filter:drop-shadow(0 1px 2px rgba(0,0,0,.6))}
+.cell.win::after{display:none}
+@keyframes winGlow{50%{box-shadow:0 0 0 3px #fff4c4,0 0 36px 10px rgba(232,195,90,.95)}}
+.draw-when{text-align:center;color:var(--muted);font-size:14px;line-height:1.5;margin:-6px 0 14px}
+.draw-when b{color:var(--gold-3)}
+.cd{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.cd div{text-align:center;padding:12px 4px;border-radius:14px;background:rgba(232,195,90,.07);border:1px solid var(--line)}
+.cd b{display:block;font-family:Orbitron,'Arial Black',sans-serif;font-weight:900;font-size:28px;background:var(--gold-text);-webkit-background-clip:text;background-clip:text;color:transparent}
+.cd span{font-size:10px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.cd-msg{text-align:center;font-weight:700;margin-bottom:16px;color:var(--gold-3)}
+.cd-msg.due{color:var(--green)}
+.dr-field label{display:flex;justify-content:space-between;gap:8px}
+.dr-in{font-family:Orbitron,'Arial Black',sans-serif;font-size:22px!important;letter-spacing:.12em;text-align:center}
+.dr-prev{margin-top:8px;min-height:44px;border-radius:12px;padding:10px 12px;font-size:14px;display:flex;align-items:center;gap:10px;background:rgba(255,255,255,.03);border:1px dashed var(--line);color:var(--muted)}
+.dr-prev .n{font-family:Orbitron,'Arial Black',sans-serif;font-weight:900;font-size:18px;padding:4px 9px;border-radius:9px;background:var(--gold-grad);color:#1a1205;flex-shrink:0}
+.dr-prev.ok{border-style:solid;border-color:var(--gold);color:var(--txt)}
+.dr-prev.free{border-style:solid;border-color:rgba(31,224,143,.5)}
+.dr-prev.bad{border-color:var(--red);color:var(--red)}
+.wn-list{display:grid;gap:8px;margin:10px 0 14px}
+.wn-row{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:rgba(255,255,255,.03);transition:opacity .3s,background .3s}
+.wn-row div{flex:1;min-width:0}
+.wn-row b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wn-row small{color:var(--muted);font-size:12px}
+.wn-row.sent{opacity:.6}
+.wn-row.sent b::after{content:" ✓";color:var(--green)}
+.wn-row.winner{border-color:var(--gold);background:rgba(232,195,90,.1)}
+.wn-prog{height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden;margin:8px 0 12px}
+.wn-prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#25d366,#128c7e);transition:width .6s cubic-bezier(.2,.8,.2,1)}
+html[data-theme=light] .wn-row,html[data-theme=light] .dr-prev{background:rgba(120,90,20,.05)}
+
 /* ===== Toast & Confirm ===== */
 .toast{position:fixed;left:50%;bottom:calc(24px + var(--safe-b));transform:translateX(-50%);z-index:90;padding:12px 18px;border-radius:14px;
   background:rgba(20,20,26,.95);border:1px solid var(--gold);color:var(--gold-3);font-weight:600;font-size:14px;box-shadow:0 10px 40px -10px rgba(232,195,90,.5);
@@ -304,7 +345,7 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
 
 <header class="topbar">
   <button class="icon-btn hidden" id="btnBack" aria-label="Volver"><svg viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg></button>
-  <div class="brand" id="topTitle">NANA RIFA</div>
+  <div class="brand" id="topTitle">RIFAPP</div>
   <div class="theme-sw" id="themeSw" role="radiogroup" aria-label="Tema">
     <div class="ind"></div>
     <button data-t="dark" aria-label="Modo oscuro" title="Oscuro"><svg viewBox="0 0 24 24"><path d="M21 12.8A9 9 0 1111.2 3a7 7 0 009.8 9.8z"/></svg></button>
@@ -319,7 +360,7 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
   <section id="view-home">
     <div class="hero">
       <div class="chip hero-a"><i></i> Sistema de rifas</div>
-      <h1 class="hero-a">NANA RIFA</h1>
+      <h1 class="hero-a">RIFAPP</h1>
       <p class="hero-a">Crea rifas, asigna números, controla quién pagó y comparte el avance en tu estado de WhatsApp.</p>
       <button class="btn btn-gold hero-a" id="btnCreate"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Crear nueva rifa</button>
     </div>
@@ -346,7 +387,8 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
         <div class="info"><span>Juega</span><b id="bDate"></b></div>
         <div class="info"><span>Lotería</span><b id="bLottery"></b></div>
       </div>
-      <div class="countdown" id="bCount"></div>
+      <div class="countdown live" id="bCount"></div>
+      <div class="winner-banner hidden" id="bWinner"></div>
       <div class="bar"><i id="bBar"></i></div>
       <div class="row-between"><span id="bSoldTxt" style="color:var(--muted)"></span><b id="bPct" style="color:var(--gold);font-family:Orbitron,'Arial Black',sans-serif"></b></div>
     </div>
@@ -363,6 +405,7 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
     </div>
 
     <div class="actions b-anim">
+      <button class="btn btn-gold btn-sm" id="btnDraw"><svg viewBox="0 0 24 24"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 01-10 0z"/><path d="M17 5h3v2a3 3 0 01-3 3M7 5H4v2a3 3 0 003 3"/></svg>Sorteo</button>
       <button class="btn btn-gold btn-sm" id="btnImg"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>Imagen para estado</button>
       <button class="btn btn-ghost btn-sm" id="btnCsv"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 00-2 2v14a2 2 0 002 2h12a2 2 0 002-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h8"/></svg>Exportar CSV</button>
       <button class="btn btn-ghost btn-sm" id="btnEdit"><svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.1 2.1 0 013 3L7 19l-4 1 1-4z"/></svg>Editar</button>
@@ -490,6 +533,55 @@ html[data-theme=xmas] .card::before{background:linear-gradient(135deg,rgba(255,7
   </div>
 </div>
 
+<!-- ========== SHEET: SORTEO ========== -->
+<div class="sheet" id="sheetDraw">
+  <div class="overlay" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <h3 class="stagger">🏆 Sorteo</h3>
+    <div class="draw-when stagger" id="drWhen"></div>
+    <div class="cd stagger" id="drCd">
+      <div><b id="cdD">0</b><span>Días</span></div><div><b id="cdH">0</b><span>Horas</span></div>
+      <div><b id="cdM">0</b><span>Min</span></div><div><b id="cdS">0</b><span>Seg</span></div>
+    </div>
+    <div class="cd-msg stagger" id="drCdMsg"></div>
+    <div class="stagger" id="drFields"></div>
+    <div class="sheet-acts stagger">
+      <button class="btn btn-gold btn-block" id="drSave"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Guardar resultado</button>
+      <button class="btn btn-wa btn-block hidden" id="drAnnounce"><svg viewBox="0 0 24 24"><path d="M3 11l18-7-7 18-2-8z"/></svg>Anunciar ganador a todos</button>
+      <div class="rowb">
+        <button class="btn btn-danger btn-sm hidden" id="drClear">Borrar resultado</button>
+        <button class="btn btn-ghost btn-sm" data-close>Cerrar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== SHEET: ANUNCIAR GANADOR ========== -->
+<div class="sheet" id="sheetWin">
+  <div class="overlay" data-close></div>
+  <div class="panel">
+    <div class="grab"></div>
+    <h3 class="stagger">📣 Anunciar ganador</h3>
+    <div class="preview-wrap stagger"><div class="shimmer" id="wnShim"></div><img id="wnPrev" alt="Imagen del ganador"></div>
+    <div class="sheet-acts stagger">
+      <div class="rowb">
+        <button class="btn btn-gold" id="wnShare"><svg viewBox="0 0 24 24"><path d="M4 12v7a2 2 0 002 2h12a2 2 0 002-2v-7M16 6l-4-4-4 4M12 2v13"/></svg>Estado / grupos</button>
+        <button class="btn btn-ghost" id="wnSave"><svg viewBox="0 0 24 24"><path d="M12 3v12m0 0l-4-4m4 4l4-4M4 17v3h16v-3"/></svg>Guardar</button>
+      </div>
+    </div>
+    <div class="section-title stagger" style="margin-top:22px">Avisar a cada comprador</div>
+    <div class="stagger">
+      <div class="note" id="wnProgTxt"></div>
+      <div class="wn-prog"><i id="wnProg"></i></div>
+      <button class="btn btn-wa btn-block" id="wnNext"><svg viewBox="0 0 24 24"><path d="M21 12a9 9 0 01-13.3 7.9L3 21l1.1-4.6A9 9 0 1121 12z"/></svg><span id="wnNextTxt">Enviar al siguiente</span></button>
+      <div class="note" id="wnNote" style="margin-top:8px"></div>
+      <div class="wn-list" id="wnList"></div>
+      <button class="btn btn-ghost btn-block" data-close>Cerrar</button>
+    </div>
+  </div>
+</div>
+
 <!-- ========== SHEET: BOLETA ========== -->
 <div class="sheet" id="sheetBoleta">
   <div class="overlay" data-close></div>
@@ -603,16 +695,16 @@ let current=null, filter='all', query='', tab='board';
 function showView(name){ const home=$('#view-home'), board=$('#view-board');
   home.classList.toggle('hidden',name!=='home'); board.classList.toggle('hidden',name!=='board');
   $('#btnBack').classList.toggle('hidden',name!=='board'); $('#btnNewTop').classList.toggle('hidden',name!=='home');
-  $('#topTitle').innerHTML=name==='home'?'NANA RIFA':esc(current?.name||'');
+  $('#topTitle').innerHTML=name==='home'?'RIFAPP':esc(current?.name||'');
   scrollTo({top:0,behavior:'instant'}); }
 
 function renderHome(anim){ const list=$('#raffleList');
   if(!state.raffles.length){ list.innerHTML=`<div class="empty"><div class="big">🎟️</div>Aún no tienes rifas.<br>Crea la primera con el botón dorado.</div>`; }
   else list.innerHTML=state.raffles.slice().sort((a,b)=>b.createdAt-a.createdAt).map(r=>{ const s=statsOf(r), dl=daysLeft(r);
     return `<div class="card raffle-card" data-id="${r.id}" role="button" tabindex="0">
-      <span class="badge">${r.pad===2&&r.start===0&&r.end===99?'00-99':r.pad===3&&r.start===0&&r.end===999?'000-999':esc(r.start+'-'+r.end)}</span>
+      <span class="badge">${hasDraw(r)?'🏆 '+esc(r.draw.winners.map(w=>w.num).join(' · ')):r.pad===2&&r.start===0&&r.end===99?'00-99':r.pad===3&&r.start===0&&r.end===999?'000-999':esc(r.start+'-'+r.end)}</span>
       <h3>${esc(r.name)}</h3>
-      <div class="meta">${prizesOf(r).length?`🏆 ${esc(prizesOf(r)[0].split('\n')[0])}${prizesOf(r).length>1?` <b style="color:var(--gold)">+${prizesOf(r).length-1} premio${prizesOf(r).length>2?'s':''}</b>`:''}<br>`:''}🎰 ${esc(r.lottery)}<br>📅 ${esc(fmtDate(r))} ${dl>=0?`· <b style="color:var(--gold)">${dl===0?'¡Hoy!':'en '+dl+' día'+(dl>1?'s':'')}</b>`:'· jugada'}<br>💰 ${fmtMoney(r.price)} por boleta</div>
+      <div class="meta">${prizesOf(r).length?`🏆 ${esc(prizesOf(r)[0].split('\n')[0])}${prizesOf(r).length>1?` <b style="color:var(--gold)">+${prizesOf(r).length-1} premio${prizesOf(r).length>2?'s':''}</b>`:''}<br>`:''}🎰 ${esc(r.lottery)}<br>📅 ${esc(fmtDate(r))} ${hasDraw(r)?`· <b style="color:var(--green)">Finalizada</b>`:dl>=0?`· <b style="color:var(--gold)">${dl===0?'¡Hoy!':'en '+dl+' día'+(dl>1?'s':'')}</b>`:'· <b style="color:var(--red)">ya jugó</b>'}<br>💰 ${fmtMoney(r.price)} por boleta</div>
       <div class="bar"><i data-w="${s.pct}"></i></div>
       <div class="row-between"><span style="color:var(--muted)">${s.sold} de ${s.total} vendidos</span><b style="color:var(--gold);font-family:Orbitron,'Arial Black',sans-serif">${Math.round(s.pct)}%</b></div>
       <div class="card-acts"><button class="del-btn" data-del="${r.id}" aria-label="Eliminar rifa ${esc(r.name)}"><svg viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6"/></svg>Eliminar</button></div>
@@ -654,7 +746,7 @@ function renderStats(){ const r=current, s=statsOf(r);
 function renderBoard(anim){ const r=current;
   $('#bName').textContent=r.name; const pz=prizesOf(r); $('#bPrize').innerHTML=pz.map((t,i)=>`<div class="prize-row"><b>${pz.length>1?(i+1)+'°':'🏆'}</b><span>${esc(t)}</span></div>`).join(''); $('#bPrize').classList.toggle('hidden',!pz.length);
   $('#bPrice').textContent=fmtMoney(r.price); $('#bDate').textContent=fmtDate(r); $('#bLottery').textContent=r.lottery;
-  const dl=daysLeft(r); $('#bCount').textContent=dl>0?`⏱ Faltan ${dl} día${dl>1?'s':''} para el sorteo`:dl===0?'🔥 ¡El sorteo es hoy!':'✔ Sorteo realizado';
+  updateBoardCountdown(); renderWinnerBanner();
   $('#bBar').style.width='0'; requestAnimationFrame(()=>renderStats());
   renderGrid(anim); if(tab==='buyers') renderBuyers(); }
 
@@ -664,7 +756,7 @@ function matches(n,t){ if(filter!=='all'&&filter!==stOf(t)) return false; const 
 
 function renderGrid(anim){ const r=current, grid=$('#grid'), nums=numbersOf(r), out=[];
   for(const n of nums){ const t=r.tickets[n]; if(!matches(n,t)) continue;
-    out.push(`<button class="cell ${stOf(t)}" data-n="${n}" aria-label="Número ${n}${t?', '+esc(t.name):''}">${n}</button>`); }
+    out.push(`<button class="cell ${stOf(t)}${isWinNum(r,n)?' win':''}" data-n="${n}" aria-label="Número ${n}${t?', '+esc(t.name):''}">${n}</button>`); }
   grid.className='grid '+(nums.length<=100?'g10':'gauto');
   grid.innerHTML=out.join('')||`<div class="empty" style="grid-column:1/-1">Sin resultados</div>`;
   if(anim&&G()&&out.length){ const cells=grid.children;
@@ -682,7 +774,7 @@ function pulseCell(n){ const c=$(`#grid .cell[data-n="${n}"]`); if(!c||!G()) ret
   gsap.fromTo(b,{scale:1,opacity:1},{scale:2.2,opacity:0,duration:.7,ease:'power2.out',onComplete:()=>b.remove()}); }
 function refreshCell(n){ const c=$(`#grid .cell[data-n="${n}"]`), t=current.tickets[n];
   if(!c||!matches(n,t)){ renderGrid(false); return; }
-  c.className='cell '+stOf(t); c.setAttribute('aria-label',`Número ${n}${t?', '+t.name:''}`); pulseCell(n); }
+  c.className='cell '+stOf(t)+(isWinNum(current,n)?' win':''); c.setAttribute('aria-label',`Número ${n}${t?', '+t.name:''}`); pulseCell(n); }
 
 /* Tabs */
 function switchTab(t,silent){ tab=t; const tabs=$('#tabs'), btn=$(`#tabs [data-tab="${t}"]`); $$('button',tabs).forEach(b=>b.classList.toggle('on',b===btn));
@@ -732,7 +824,7 @@ $('#buyers').addEventListener('click',e=>{ const eye=e.target.closest('[data-eye
 function openWa(phone,msg){ const n=waNumber(phone); if(!n){toast('Esta persona no tiene WhatsApp registrado','err');return;}
   window.open(`https://wa.me/${n}?text=${encodeURIComponent(msg)}`,'_blank'); }
 function buyerMsg(b){ const r=current, nums=b.nums.map(x=>x.n).join(', '), due=b.oweCount*r.price;
-  return `Hola ${b.name} 👋\nTus números en la rifa *${r.name}*: *${nums}*.\n${prizesOf(r).length?'🏆 Premios:\n'+prizesOf(r).map((t,i)=>(prizesOf(r).length>1?(i+1)+'° ':'')+t.replace(/\n+/g,' ')).join('\n')+'\n':''}🎰 Juega con ${r.lottery} el ${fmtDate(r,{weekday:'long',day:'numeric',month:'long'})}.\n`+
+  return `Hola ${b.name} 👋\nTus números en la rifa *${r.name}*: *${nums}*.\n${prizesOf(r).length?'🏆 Premios:\n'+prizesOf(r).map((t,i)=>(prizesOf(r).length>1?(i+1)+'° ':'')+t.replace(/\n+/g,' ')).join('\n')+'\n':''}🎰 Juega con ${r.lottery} el ${fmtDate(r,{weekday:'long',day:'numeric',month:'long'}).replace(/\.$/,'')}.\n`+
     (due?`💰 Saldo pendiente: *${fmtMoney(due)}*. ¡Gracias por ponerte al día!`:`✅ Tus boletas están pagadas. ¡Mucha suerte! 🍀`); }
 
 /* ================= Ticket sheet ================= */
@@ -944,7 +1036,7 @@ async function buildBoleta(r,n){
   x.strokeStyle='rgba(232,195,90,.25)'; x.lineWidth=2; rr(x,CX+18,CY+18,CW-36,CH-36,36); x.stroke();
   x.textAlign='center'; x.textBaseline='alphabetic';
   // Encabezado
-  let y=CY+100; x.font=`700 30px ${OR}`; x.fillStyle='#e8c35a'; if('letterSpacing' in x) x.letterSpacing='12px'; x.fillText('★ NANA RIFA ★',W/2,y); if('letterSpacing' in x) x.letterSpacing='0px';
+  let y=CY+100; x.font=`700 30px ${OR}`; x.fillStyle='#e8c35a'; if('letterSpacing' in x) x.letterSpacing='12px'; x.fillText('★ RIFAPP ★',W/2,y); if('letterSpacing' in x) x.letterSpacing='0px';
   let ts=64; x.font=`900 ${ts}px ${OR}`; let lines=wrap(x,r.name.toUpperCase(),820);
   while(lines.length>2&&ts>36){ ts-=4; x.font=`900 ${ts}px ${OR}`; lines=wrap(x,r.name.toUpperCase(),820); }
   lines=lines.slice(0,2); y+=ts+30; x.fillStyle=gold(130,950);
@@ -993,7 +1085,7 @@ async function buildBoleta(r,n){
 
 let blCanvas=null, blNum=null;
 function boletaMsg(r,n){ const t=r.tickets[n];
-  return `¡Hola ${t.name}! 🎟️ Aquí está tu boleta de la rifa *${r.name}*.\nNúmero: *${n}* ✅ PAGADO\n🎰 Juega con ${r.lottery} el ${fmtDate(r,{weekday:'long',day:'numeric',month:'long'})}.\n¡Mucha suerte! 🍀`; }
+  return `¡Hola ${t.name}! 🎟️ Aquí está tu boleta de la rifa *${r.name}*.\nNúmero: *${n}* ✅ PAGADO\n🎰 Juega con ${r.lottery} el ${fmtDate(r,{weekday:'long',day:'numeric',month:'long'}).replace(/\.$/,'')}.\n¡Mucha suerte! 🍀`; }
 const canShareFiles=()=>{ try{ return !!(navigator.canShare&&navigator.canShare({files:[new File([''],'a.png',{type:'image/png'})]})); }catch(e){ return false; } };
 let blBlob=null, blAltOpen=false;
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -1025,14 +1117,21 @@ $('#blSave').onclick=async()=>{ if(!blCanvas) return; const f=await blFile();
   if(isIOS()&&canShareFiles()){ try{ await navigator.share({files:[f]}); }catch(e){} return; }
   download(f,f.name); toast('🖼️ Boleta guardada'); };
 
-/* Copia la boleta al portapapeles (si el navegador lo permite) y abre el chat directo del número */
-async function sendDirect(phone,msg){
+/* Envía una imagen + texto al chat de un número.
+   Web: copia la imagen al portapapeles (o la descarga) y abre wa.me. En la app Android se reemplaza por el envío nativo. */
+const canvasBlob=c=>new Promise(r=>c.toBlob(r,'image/png'));
+async function sendImageWa(phone,msg,canvas,filename,label){
   const num=waNumber(phone), url=`https://wa.me/${num}?text=${encodeURIComponent(msg)}`;
   let copied=false;
-  try{ if(navigator.clipboard&&window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'image/png':getBlob()})]); copied=true; } }catch(e){}
-  if(!copied){ try{ download(await blFile(),blName()); }catch(e){} }
-  toast(copied?'📋 Boleta copiada · en el chat toca "Pegar" y envía':'🖼️ Boleta guardada · adjúntala desde la galería en el chat');
+  try{ if(navigator.clipboard&&window.ClipboardItem){ await navigator.clipboard.write([new ClipboardItem({'image/png':canvasBlob(canvas)})]); copied=true; } }catch(e){}
+  if(!copied){ try{ download(await canvasBlob(canvas),filename); }catch(e){} }
+  toast(copied?`📋 ${label||'Imagen'} copiada · en el chat toca "Pegar" y envía`:`🖼️ ${label||'Imagen'} guardada · adjúntala desde la galería`);
   setTimeout(()=>{ const w=window.open(url,'_blank'); if(!w) location.href=url; }, copied?250:700); }
+async function shareCanvas(canvas,filename,text){
+  const file=new File([await canvasBlob(canvas)],filename,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){ try{ await navigator.share({files:[file],text:text||''}); }catch(e){} }
+  else { download(file,filename); toast('Tu navegador no permite compartir directo: se descargó la imagen'); } }
+async function sendDirect(phone,msg){ return sendImageWa(phone,msg,blCanvas,blName(),'Boleta'); }
 
 $('#blSend').onclick=()=>{ if(!blCanvas) return; const t=current.tickets[blNum];
   if(!validWa(t.phone)){ setAlt(true); return; }
@@ -1044,14 +1143,213 @@ $('#blAltSend').onclick=()=>{ if(!blCanvas) return; const inp=$('#blAltPhone'), 
   if($('#blAltSave').checked){ t.phone=p; t.updatedAt=Date.now(); save(); if(tab==='buyers') renderBuyers();
     $('#blSendTxt').textContent=`Enviar al WhatsApp de ${t.name.split(' ')[0]}`; $('#blSendSub').textContent=`Directo al chat · número terminado en ${lastDigits(p)}`;
     $('#blSend').disabled=false; $('#blSend').style.opacity=1; }
-  const msg=`¡Hola! 🎟️ Te envío la boleta de *${t.name}* para la rifa *${current.name}*.\nNúmero: *${blNum}* ✅ PAGADO\n🎰 Juega con ${current.lottery} el ${fmtDate(current,{weekday:'long',day:'numeric',month:'long'})}.\n¡Mucha suerte! 🍀`;
+  const msg=`¡Hola! 🎟️ Te envío la boleta de *${t.name}* para la rifa *${current.name}*.\nNúmero: *${blNum}* ✅ PAGADO\n🎰 Juega con ${current.lottery} el ${fmtDate(current,{weekday:'long',day:'numeric',month:'long'}).replace(/\.$/,'')}.\n¡Mucha suerte! 🍀`;
   sendDirect(p,msg); };
 $('#blShare').onclick=async()=>{ if(!blCanvas) return; const f=await blFile();
   try{ await navigator.share({files:[f],text:boletaMsg(current,blNum)}); }catch(e){} };
 
+/* ================= Sorteo / Ganador ================= */
+const hasDraw=r=>!!(r&&r.draw&&Array.isArray(r.draw.winners)&&r.draw.winners.some(w=>w&&w.num));
+const isWinNum=(r,n)=>hasDraw(r)&&r.draw.winners.some(w=>w&&w.num===n);
+const isStdRange=r=>r.start===0&&r.end===Math.pow(10,r.pad)-1;
+function drawTarget(r){ if(!r.date) return null; return new Date(r.date+'T'+(r.time||'23:59:59')); }
+function prizeSlots(r){ const p=prizesOf(r); return p.length?p:['']; }
+function prizeLabel(r,i){ const p=prizesOf(r); if(p.length<=1) return p[0]?`Premio: ${p[0].split('\n')[0]}`:'Número ganador'; return `${i+1}° premio · ${p[i].split('\n')[0]}`; }
+/* De lo que escriba el administrador (número completo de la lotería o solo las cifras) saca el número ganador */
+function winFromRaw(r,raw){ const d=digits(raw); if(!d) return {state:'empty'};
+  let v; if(isStdRange(r)) v=parseInt(d.slice(-r.pad),10); else v=parseInt(d,10);
+  if(!Number.isFinite(v)||v<r.start||v>r.end) return {state:'out',d};
+  const num=String(v).padStart(r.pad,'0'), t=r.tickets[num];
+  return {state:t?'sold':'free',num,t,cut:isStdRange(r)&&d.length>r.pad}; }
+function winnerInfo(r,w){ const t=w&&r.tickets[w.num]; return t?{name:t.name,status:t.status}:null; }
+
+/* --- Cuenta regresiva del tablero --- */
+let cdTimer=null;
+function fmtLeft(ms){ const s=Math.max(0,Math.floor(ms/1000)), d=Math.floor(s/86400), h=Math.floor(s%86400/3600), m=Math.floor(s%3600/60), x=s%60;
+  return {d,h,m,s:x}; }
+function updateBoardCountdown(){ const r=current, el=$('#bCount'); if(!r||!el) return; el.classList.remove('due');
+  if(hasDraw(r)){ el.textContent='✔ Sorteo realizado · toca para ver el ganador'; return; }
+  const tg=drawTarget(r); if(!tg){ el.textContent='Sin fecha de sorteo'; return; }
+  const ms=tg-Date.now(), L=fmtLeft(ms);
+  if(ms<=0){ el.textContent='🎰 ¡Ya jugó! Toca aquí para registrar el ganador'; el.classList.add('due'); return; }
+  if(L.d>=1) el.textContent=`⏱ Faltan ${L.d} día${L.d>1?'s':''} ${L.h}h para el sorteo`;
+  else el.textContent=r.time?`🔥 Juega hoy · faltan ${String(L.h).padStart(2,'0')}:${String(L.m).padStart(2,'0')}:${String(L.s).padStart(2,'0')}`:'🔥 ¡El sorteo es hoy!'; }
+function renderWinnerBanner(){ const r=current, b=$('#bWinner');
+  if(!hasDraw(r)){ b.classList.add('hidden'); return; }
+  const ws=r.draw.winners.filter(w=>w&&w.num);
+  b.innerHTML=ws.slice(0,1).map(w=>{ const i=winnerInfo(r,w);
+    return `<span class="wb-n">${esc(w.num)}</span><div><small>${ws.length>1?`Ganadores (${ws.length})`:'Número ganador'}</small><b>${i?'🏆 '+esc(i.name):'Número no vendido'}${ws.length>1?` <span style="color:var(--muted);font-weight:500">y ${ws.length-1} más</span>`:''}</b></div>`; }).join('');
+  b.classList.remove('hidden'); }
+$('#bCount').onclick=()=>openDraw();
+$('#bWinner').onclick=()=>openDraw();
+$('#btnDraw').onclick=()=>openDraw();
+setInterval(()=>{ if(current&&!$('#view-board').classList.contains('hidden')) updateBoardCountdown(); if($('#sheetDraw').classList.contains('open')) updateDrawCd(); },1000);
+
+/* --- Hoja del sorteo --- */
+function updateDrawCd(){ const r=current; if(!r) return; const tg=drawTarget(r), ms=tg?tg-Date.now():0, L=fmtLeft(ms);
+  [['cdD',L.d],['cdH',L.h],['cdM',L.m],['cdS',L.s]].forEach(([id,v])=>{ const el=$('#'+id), t=String(v).padStart(2,'0'); if(el.textContent!==t){ el.textContent=t;
+    if(G()&&id==='cdS') gsap.fromTo(el,{y:-6,opacity:.4},{y:0,opacity:1,duration:.35,ease:'power2.out'}); } });
+  const msg=$('#drCdMsg');
+  if(hasDraw(r)){ msg.textContent='✔ Resultado registrado'; msg.className='cd-msg due'; }
+  else if(!tg){ msg.textContent='Agrega la fecha del sorteo en Editar'; msg.className='cd-msg'; }
+  else if(ms<=0){ msg.textContent='🎰 ¡Ya jugó! Escribe el resultado de la lotería'; msg.className='cd-msg due'; }
+  else { msg.textContent=r.time?'Faltan para el sorteo':'Faltan para el día del sorteo (sin hora definida)'; msg.className='cd-msg'; } }
+function drPreview(i){ const r=current, inp=$(`#drFields .dr-in[data-i="${i}"]`), box=$(`#drFields .dr-prev[data-i="${i}"]`); const w=winFromRaw(r,inp.value);
+  box.className='dr-prev';
+  if(w.state==='empty'){ box.innerHTML=isStdRange(r)?`Escribe el número que salió en la lotería: se toman las últimas ${r.pad} cifras.`:`Escribe el número ganador (${String(r.start).padStart(r.pad,'0')}–${String(r.end).padStart(r.pad,'0')}).`; return; }
+  if(w.state==='out'){ box.classList.add('bad'); box.textContent=`⚠️ ${w.d} no está dentro de esta rifa (${String(r.start).padStart(r.pad,'0')}–${String(r.end).padStart(r.pad,'0')}).`; return; }
+  const cut=w.cut?`<span style="color:var(--muted);font-size:12px">últimas ${r.pad} cifras →</span>`:'';
+  if(w.state==='sold'){ box.classList.add('ok'); box.innerHTML=`${cut}<span class="n">${w.num}</span><span>🏆 <b>${esc(w.t.name)}</b> ${w.t.status==='pagado'?'<span style="color:var(--green)">· pagó</span>':'<span style="color:var(--red)">· debe la boleta</span>'}</span>`; }
+  else { box.classList.add('free'); box.innerHTML=`${cut}<span class="n">${w.num}</span><span>Este número <b>no se vendió</b>: no hay ganador.</span>`; }
+  if(G()) gsap.fromTo(box.querySelector('.n'),{scale:.5},{scale:1,duration:.5,ease:'back.out(2.5)'}); }
+function openDraw(){ const r=current; if(!r) return;
+  $('#drWhen').innerHTML=`Juega con <b>${esc(r.lottery)}</b><br>${esc(fmtDate(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'}))}`;
+  const slots=prizeSlots(r);
+  $('#drFields').innerHTML=slots.map((p,i)=>{ const w=hasDraw(r)?r.draw.winners[i]:null;
+    return `<div class="field dr-field"><label><span>${esc(prizeLabel(r,i))}</span></label>
+      <input class="input dr-in" data-i="${i}" inputmode="numeric" maxlength="10" autocomplete="off" placeholder="${isStdRange(r)?'Ej: 48'+'5'.repeat(Math.max(0,r.pad-1)):'Número'}" value="${esc(w?.raw||w?.num||'')}">
+      <div class="dr-prev" data-i="${i}"></div></div>`; }).join('');
+  slots.forEach((_,i)=>drPreview(i));
+  const done=hasDraw(r); $('#drAnnounce').classList.toggle('hidden',!done); $('#drClear').classList.toggle('hidden',!done);
+  $('#drSave').innerHTML=`<svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>${done?'Actualizar resultado':'Guardar resultado'}`;
+  updateDrawCd(); openSheet('sheetDraw'); }
+$('#drFields').addEventListener('input',e=>{ const i=e.target.dataset.i; if(i!==undefined) drPreview(+i); });
+$('#drSave').onclick=()=>{ const r=current, ins=$$('#drFields .dr-in'), winners=[];
+  for(const inp of ins){ const w=winFromRaw(r,inp.value);
+    if(w.state==='empty'){ toast('Escribe el número ganador','err'); return shake(inp); }
+    if(w.state==='out'){ toast('Ese número no está dentro de la rifa','err'); return shake(inp); }
+    winners.push({num:w.num,raw:digits(inp.value)}); }
+  const prev=r.draw||{};
+  const same=prev.winners&&prev.winners.map(w=>w.num).join()===winners.map(w=>w.num).join();
+  r.draw={winners,at:prev.at&&same?prev.at:Date.now(),sent:same?(prev.sent||{}):{}};
+  save(); closeSheet('sheetDraw');
+  setTimeout(()=>{ renderBoard(false); winnerCelebrate(); setTimeout(()=>openWin(),900); },380);
+  const i=winnerInfo(r,winners[0]); toast(i?`🏆 ¡Ganó ${i.name} con el ${winners[0].num}!`:`Número ganador ${winners[0].num} (no vendido)`); };
+$('#drClear').onclick=async()=>{ if(!await confirmDialog('¿Borrar el resultado?','Se quitará el número ganador de esta rifa. Podrás registrarlo de nuevo.','Borrar')) return;
+  delete current.draw; save(); closeSheet('sheetDraw'); setTimeout(()=>renderBoard(false),380); toast('Resultado borrado'); };
+$('#drAnnounce').onclick=()=>{ closeSheet('sheetDraw'); setTimeout(()=>openWin(),420); };
+
+/* Confeti en pantalla al registrar el ganador */
+function winnerCelebrate(){ if(REDUCE) return; const cols=['#e8c35a','#fff1b8','#ff6b78','#1fe08f','#ffffff','#b8892b'];
+  const wrap=document.createElement('div'); wrap.style.cssText='position:fixed;inset:0;pointer-events:none;z-index:95;overflow:hidden'; document.body.appendChild(wrap);
+  for(let k=0;k<90;k++){ const p=document.createElement('i'), w=6+Math.random()*8;
+    p.style.cssText=`position:absolute;left:${Math.random()*100}%;top:-20px;width:${w}px;height:${w*.5}px;background:${cols[k%cols.length]};border-radius:2px`;
+    wrap.appendChild(p);
+    if(G()) gsap.to(p,{y:innerHeight+60,x:(Math.random()-.5)*240,rotation:Math.random()*720,duration:1.8+Math.random()*1.6,delay:Math.random()*.5,ease:'power1.in'});
+    else p.remove(); }
+  const c=$(`#grid .cell.win`); if(c){ c.scrollIntoView({behavior:'smooth',block:'center'}); if(G()) gsap.fromTo(c,{scale:2.2},{scale:1,duration:1.2,ease:'elastic.out(1,.35)'}); }
+  setTimeout(()=>wrap.remove(),4200); }
+
+/* --- Imagen del ganador (sin teléfonos) --- */
+function rng(seed){ let h=0; for(const ch of String(seed)) h=(h*31+ch.charCodeAt(0))|0; return ()=>{ h=(h*1103515245+12345)&0x7fffffff; return h/0x7fffffff; }; }
+function drawTrophy(x,cx,cy,sz,fill){ x.save(); x.translate(cx,cy); x.scale(sz/100,sz/100); x.fillStyle=fill; x.strokeStyle=fill; x.lineWidth=11; x.lineCap='round';
+  x.beginPath(); x.moveTo(-46,-62); x.lineTo(46,-62); x.quadraticCurveTo(48,18,0,30); x.quadraticCurveTo(-48,18,-46,-62); x.fill();
+  x.beginPath(); x.arc(-48,-34,20,Math.PI*.5,Math.PI*1.5); x.stroke(); x.beginPath(); x.arc(48,-34,20,-Math.PI*.5,Math.PI*.5); x.stroke();
+  x.fillRect(-9,28,18,30); rr(x,-36,56,72,16,6); x.fill(); rr(x,-46,70,92,18,6); x.fill();
+  x.fillStyle='rgba(26,18,5,.85)'; x.beginPath(); for(let i=0;i<10;i++){ const a=-Math.PI/2+i*Math.PI/5, rd=i%2?7:17; x.lineTo(Math.cos(a)*rd,-22+Math.sin(a)*rd); } x.closePath(); x.fill(); x.restore(); }
+async function buildWinner(r){
+  try{ await Promise.all([document.fonts.load('900 60px Orbitron'),document.fonts.load('800 30px Inter'),document.fonts.load('600 30px Inter')]); }catch(e){}
+  const W=1080,H=1920,c=document.createElement('canvas'); c.width=W; c.height=H; const x=c.getContext('2d');
+  const OR='Orbitron, Arial Black, sans-serif', IN='Inter, Arial, sans-serif', rand=rng(r.id+'w');
+  const gold=(a,b)=>{ const g=x.createLinearGradient(a,0,b,0); g.addColorStop(0,'#fff1b8'); g.addColorStop(.35,'#e8c35a'); g.addColorStop(.7,'#b8892b'); g.addColorStop(1,'#f6dc8a'); return g; };
+  const ws=r.draw.winners.filter(w=>w&&w.num), multi=ws.length>1;
+  // Fondo, rayos y confeti
+  x.fillStyle='#050507'; x.fillRect(0,0,W,H);
+  const cy0=multi?760:880;
+  let g=x.createRadialGradient(W/2,cy0,40,W/2,cy0,900); g.addColorStop(0,'rgba(232,195,90,.38)'); g.addColorStop(1,'rgba(232,195,90,0)'); x.fillStyle=g; x.fillRect(0,0,W,H);
+  x.save(); x.translate(W/2,cy0); for(let i=0;i<28;i++){ x.rotate(Math.PI*2/28); x.fillStyle=i%2?'rgba(232,195,90,.07)':'rgba(255,241,184,.035)';
+    x.beginPath(); x.moveTo(0,0); x.lineTo(-60,-1300); x.lineTo(60,-1300); x.closePath(); x.fill(); } x.restore();
+  const cols=['#e8c35a','#fff1b8','#ff6b78','#1fe08f','#ffffff','#b8892b','#ff4d5e'];
+  const nRows=Math.min(ws.length,6), rowsH=Math.min(250,(H-330-640)/Math.max(1,nRows))*nRows, rowsTop=multi?640+((H-330-640)-rowsH)/2:0;
+  const avoid=multi?[[0,0,W,330],[60,rowsTop-10,W-60,rowsTop+rowsH+10],[0,H-300,W,H]]:[[0,0,W,330],[0,1150,W,1480],[0,H-300,W,H],[300,600,780,1140]];
+  for(let i=0,k=0;i<170&&k<2000;k++){ const px=rand()*W, py=rand()*H, w=10+rand()*16, h=5+rand()*8;
+    if(avoid.some(([a,b,c2,d])=>px>a&&px<c2&&py>b&&py<d)) continue; i++; x.save(); x.translate(px,py); x.rotate(rand()*Math.PI);
+    x.globalAlpha=.35+rand()*.5; x.fillStyle=cols[i%cols.length]; if(i%5===0){ x.beginPath(); x.arc(0,0,w*.35,0,Math.PI*2); x.fill(); } else x.fillRect(-w/2,-h/2,w,h); x.restore(); }
+  x.globalAlpha=1; x.strokeStyle=gold(0,W); x.lineWidth=5; rr(x,24,24,W-48,H-48,40); x.stroke();
+  x.textAlign='center'; x.textBaseline='alphabetic';
+  // Encabezado
+  let y=112; x.font=`700 28px ${OR}`; x.fillStyle='#e8c35a'; if('letterSpacing' in x) x.letterSpacing='12px'; x.fillText('★ RIFAPP ★',W/2,y); if('letterSpacing' in x) x.letterSpacing='0px';
+  let ts=46; x.font=`900 ${ts}px ${OR}`; let lines=wrap(x,r.name.toUpperCase(),940).slice(0,2); y+=72;
+  x.fillStyle='#fff7da'; lines.forEach((l,i)=>{ fitFont(x,l,960,ts,900,OR); x.fillText(l,W/2,y+i*ts*1.15); }); y+=(lines.length-1)*ts*1.15;
+  y+=118; const hs=fitFont(x,'¡TENEMOS GANADOR!',980,96,900,OR); x.font=`900 ${hs}px ${OR}`;
+  x.shadowColor='rgba(232,195,90,.75)'; x.shadowBlur=36; x.fillStyle=gold(60,1020); x.fillText('¡TENEMOS GANADOR!',W/2,y); x.shadowBlur=0;
+  if(!multi){
+    const w=ws[0], info=winnerInfo(r,w), cx=W/2, cy=cy0, R=215;
+    drawTrophy(x,cx,cy-R-70,120,gold(cx-60,cx+60));
+    x.save(); x.shadowColor='rgba(232,195,90,.8)'; x.shadowBlur=60; const rg=x.createRadialGradient(cx,cy-60,20,cx,cy,R); rg.addColorStop(0,'#2a2210'); rg.addColorStop(1,'#0d0b07');
+    x.fillStyle=rg; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.fill(); x.restore();
+    x.strokeStyle=gold(cx-R,cx+R); x.lineWidth=12; x.beginPath(); x.arc(cx,cy,R,0,Math.PI*2); x.stroke();
+    x.strokeStyle='rgba(232,195,90,.35)'; x.lineWidth=3; x.beginPath(); x.arc(cx,cy,R-26,0,Math.PI*2); x.stroke();
+    x.font=`700 22px ${IN}`; x.fillStyle='#c9b98a'; if('letterSpacing' in x) x.letterSpacing='6px'; x.fillText('NÚMERO',cx,cy-R+70); if('letterSpacing' in x) x.letterSpacing='0px';
+    const ns=fitFont(x,w.num,R*1.55,w.num.length<=2?200:w.num.length===3?150:120,900,OR); x.font=`900 ${ns}px ${OR}`; x.textBaseline='middle';
+    x.shadowColor='rgba(232,195,90,.7)'; x.shadowBlur=30; x.fillStyle=gold(cx-R,cx+R); x.fillText(w.num,cx,cy+18); x.shadowBlur=0; x.textBaseline='alphabetic';
+    y=cy+R+110;
+    if(info){ const nm=info.name; const fs=fitFont(x,nm,960,84,800,IN); x.font=`800 ${fs}px ${IN}`; x.fillStyle='#ffffff'; x.shadowColor='rgba(0,0,0,.6)'; x.shadowBlur=14; x.fillText(nm,W/2,y); x.shadowBlur=0;
+      y+=62; x.font=`600 34px ${IN}`; x.fillStyle='#e8c35a'; x.fillText('🎉 ¡Felicitaciones! 🎉',W/2,y); }
+    else { x.font=`800 64px ${IN}`; x.fillStyle='#ffffff'; x.fillText('Número no vendido',W/2,y); y+=58; x.font=`500 32px ${IN}`; x.fillStyle='#bdb49a'; x.fillText('Este número no tenía dueño',W/2,y); }
+    const p=prizesOf(r)[0]; if(p){ y+=84; let t='🏆 '+p.replace(/\s*\n+\s*/g,' · '); const fs=fitFont(x,t,940,40,'600',IN); x.font=`600 ${fs}px ${IN}`;
+      if(x.measureText(t).width>940){ while(t.length>4&&x.measureText(t+'…').width>940) t=t.slice(0,-1); t+='…'; } x.fillStyle='#fff1c9'; x.fillText(t,W/2,y); }
+  } else {
+    // Varios premios: una tarjeta por premio
+    const n=nRows, rowH=rowsH/n, top=rowsTop, pz=prizesOf(r);
+    drawTrophy(x,W/2,top-92,90,gold(W/2-50,W/2+50));
+    r.draw.winners.slice(0,6).forEach((w,i)=>{ if(!w) return; const ry=top+i*rowH, info=winnerInfo(r,w), hh=rowH-20;
+      x.fillStyle='rgba(20,17,10,.85)'; rr(x,70,ry,W-140,hh,26); x.fill(); x.strokeStyle=i===0?gold(70,W-70):'rgba(232,195,90,.45)'; x.lineWidth=i===0?5:2; rr(x,70,ry,W-140,hh,26); x.stroke();
+      const cr=Math.min(78,hh*.4), ccx=70+30+cr, ccy=ry+hh/2;
+      x.fillStyle=gold(ccx-cr,ccx+cr); x.beginPath(); x.arc(ccx,ccy,cr,0,Math.PI*2); x.fill();
+      x.fillStyle='#1a1205'; x.textBaseline='middle'; const nfs=fitFont(x,w.num,cr*1.6,cr*.9,900,OR); x.font=`900 ${nfs}px ${OR}`; x.fillText(w.num,ccx,ccy+3);
+      x.textAlign='left'; const tx=ccx+cr+34, maxw=W-70-30-tx;
+      let lab=`${i+1}° PREMIO`+(pz[i]?' · '+pz[i].split('\n')[0]:''); let lf=fitFont(x,lab,maxw,26,'700',IN); x.font=`700 ${lf}px ${IN}`;
+      if(x.measureText(lab).width>maxw){ while(lab.length>4&&x.measureText(lab+'…').width>maxw) lab=lab.slice(0,-1); lab+='…'; }
+      x.fillStyle='#e8c35a'; x.fillText(lab,tx,ccy-hh*.17);
+      const nm=info?info.name:'Número no vendido'; const nf=fitFont(x,nm,maxw,info?50:40,'800',IN); x.font=`800 ${nf}px ${IN}`; x.fillStyle=info?'#ffffff':'#bdb49a'; x.fillText(nm,tx,ccy+hh*.17);
+      x.textAlign='center'; x.textBaseline='alphabetic'; });
+  }
+  // Datos del sorteo
+  const by=H-250; x.fillStyle='rgba(232,195,90,.08)'; rr(x,70,by,W-140,120,24); x.fill(); x.strokeStyle='rgba(232,195,90,.4)'; x.lineWidth=2; x.stroke();
+  const raws=ws.map(w=>w.raw).filter(Boolean); let l1=`🎰 ${r.lottery}`+(raws.length&&!multi&&raws[0]!==ws[0].num?` · Resultado ${raws[0]}`:'');
+  const f1=fitFont(x,l1,880,34,'700',IN); x.font=`700 ${f1}px ${IN}`; x.fillStyle='#ffffff'; x.fillText(l1,W/2,by+50);
+  const l2='Jugó el '+fmtDate(r,{weekday:'long',day:'numeric',month:'long',year:'numeric'}); const f2=fitFont(x,l2,880,28,'500',IN); x.font=`500 ${f2}px ${IN}`; x.fillStyle='#c9b98a'; x.fillText(l2,W/2,by+94);
+  x.font=`800 36px ${IN}`; x.fillStyle=gold(200,880); x.fillText('¡Gracias a todos por participar! 🍀',W/2,H-72);
+  return c; }
+
+/* --- Hoja para anunciar --- */
+let wnCanvas=null;
+const wnName=()=>`ganador-${slug(current.name)}.png`;
+function buyerKey(b){ return digits(b.phone)||b.name.trim().toLowerCase(); }
+function winnersText(r){ return r.draw.winners.map((w,i)=>{ if(!w) return ''; const inf=winnerInfo(r,w), pz=prizesOf(r)[i];
+  return `${r.draw.winners.length>1?(i+1)+'° premio'+(pz?' ('+pz.split('\n')[0]+')':'')+': ':''}*${w.num}* — ${inf?inf.name:'no vendido'}`; }).filter(Boolean).join('\n'); }
+function announceMsg(r,b){ const mine=b.nums.map(x=>x.n), wonIdx=r.draw.winners.map((w,i)=>w&&mine.includes(w.num)?i:-1).filter(i=>i>=0);
+  const when=fmtDate(r,{weekday:'long',day:'numeric',month:'long'});
+  if(wonIdx.length){ const lines=wonIdx.map(i=>{ const pz=prizesOf(r)[i]; return `🏆 Número *${r.draw.winners[i].num}*${pz?' — '+pz.split('\n')[0]:''}`; }).join('\n');
+    return `🎉 ¡FELICITACIONES ${b.name.toUpperCase()}! 🎉\n¡Eres el feliz ganador de la rifa *${r.name}*!\n${lines}\n🎰 Jugó con ${r.lottery} el ${when.replace(/\.$/,'')}.\nPronto nos comunicamos contigo para la entrega del premio. 🥳`; }
+  return `Hola ${b.name} 👋\nYa jugó la rifa *${r.name}* con ${r.lottery} (${when}).\n${r.draw.winners.length>1?'🏆 Ganadores:\n':'🏆 Número ganador: '}${winnersText(r)}\nTus números: ${mine.join(', ')}.\n¡Gracias por participar y mucha suerte en la próxima! 🍀`; }
+function wnBuyers(){ const r=current; return groupBuyers().filter(b=>validWa(b.phone)).map(b=>({...b,key:buyerKey(b),win:b.nums.some(x=>isWinNum(r,x.n))}))
+  .sort((a,b)=>(b.win-a.win)); }
+function renderWnList(){ const r=current, list=wnBuyers(), sent=r.draw.sent||{}, done=list.filter(b=>sent[b.key]).length, noPhone=groupBuyers().length-list.length;
+  $('#wnProgTxt').textContent=list.length?`Enviados ${done} de ${list.length} compradores`:'No hay compradores con WhatsApp registrado.';
+  $('#wnProg').style.width=list.length?done/list.length*100+'%':'0';
+  const next=list.find(b=>!sent[b.key]);
+  $('#wnNext').disabled=!next; $('#wnNext').style.opacity=next?1:.55;
+  $('#wnNextTxt').textContent=next?`Enviar a ${next.name.split(' ')[0]}${next.win?' 🏆':''} (${done+1}/${list.length})`:'✅ Todos avisados';
+  $('#wnNote').textContent=(noPhone?`${noPhone} comprador(es) sin WhatsApp no aparecen. `:'')+'Cada envío abre WhatsApp en el chat de la persona; al volver a la app toca el botón para el siguiente.';
+  $('#wnList').innerHTML=list.map((b,i)=>`<div class="wn-row${sent[b.key]?' sent':''}${b.win?' winner':''}"><div><b>${b.win?'🏆 ':''}${esc(b.name)}</b><small>Números: ${b.nums.map(x=>x.n).join(', ')}</small></div>
+    <button class="btn btn-sm ${sent[b.key]?'btn-ghost':'btn-wa'}" data-wn="${i}">${sent[b.key]?'Reenviar':'Enviar'}</button></div>`).join('');
+  $('#wnList')._list=list; }
+async function wnSend(b){ const r=current; if(!wnCanvas) return; r.draw.sent=r.draw.sent||{}; r.draw.sent[b.key]=Date.now(); save();
+  await sendImageWa(b.phone,announceMsg(r,b),wnCanvas,wnName(),'Imagen del ganador'); setTimeout(renderWnList,400); }
+async function openWin(){ const r=current; if(!hasDraw(r)) return; wnCanvas=null; $('#wnPrev').style.opacity=0; $('#wnShim').style.display='block';
+  renderWnList(); openSheet('sheetWin'); await new Promise(res=>setTimeout(res,60));
+  wnCanvas=await buildWinner(r); $('#wnPrev').src=wnCanvas.toDataURL('image/png'); $('#wnShim').style.display='none';
+  if(G()) gsap.fromTo('#wnPrev',{opacity:0,scale:.8,rotation:-4},{opacity:1,scale:1,rotation:0,duration:.9,ease:'elastic.out(1,.6)'}); else $('#wnPrev').style.opacity=1; }
+$('#wnNext').onclick=()=>{ const list=wnBuyers(), sent=current.draw.sent||{}, nx=list.find(b=>!sent[b.key]); if(nx) wnSend(nx); };
+$('#wnList').addEventListener('click',e=>{ const b=e.target.closest('[data-wn]'); if(!b) return; const it=$('#wnList')._list[+b.dataset.wn]; if(it) wnSend(it); });
+$('#wnShare').onclick=()=>{ if(wnCanvas) shareCanvas(wnCanvas,wnName(),`🏆 ¡Tenemos ganador en la rifa ${current.name}!\n${winnersText(current)}`); };
+$('#wnSave').onclick=async()=>{ if(!wnCanvas) return; download(await canvasBlob(wnCanvas),wnName()); toast('🖼️ Imagen guardada'); };
+
 /* ================= Respaldo ================= */
 $('#btnBackup').onclick=()=>{ if(!state.raffles.length){toast('No hay rifas para respaldar','err');return;}
-  download(new Blob([JSON.stringify({app:'rifagold',v:1,date:Date.now(),raffles:state.raffles},null,1)],{type:'application/json'}),`respaldo-rifas-${new Date().toISOString().slice(0,10)}.json`); toast('💾 Respaldo descargado'); };
+  download(new Blob([JSON.stringify({app:'rifagold',v:1,date:Date.now(),raffles:state.raffles},null,1)],{type:'application/json'}),`respaldo-rifapp-${new Date().toISOString().slice(0,10)}.json`); toast('💾 Respaldo descargado'); };
 $('#btnRestore').onclick=()=>$('#fileRestore').click();
 $('#fileRestore').onchange=async e=>{ const f=e.target.files[0]; e.target.value=''; if(!f) return;
   try{ const d=JSON.parse(await f.text()); if(!Array.isArray(d.raffles)) throw 0;
